@@ -1,8 +1,10 @@
 [project]
 name = "serve-runner"
 version = "0.1.0"
-description = "Add your description here"
+description = "A general-purpose Python service runtime and subprocess supervisor."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "ellainng", email = "299958882+ellainng@users.noreply.github.com" }
 ]
@@ -15,3 +17,11 @@ serve-runner = "serve_runner:main"
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
+
+[project.urls]
+Repository = "https://github.com/wispsy/serve-runner"
+Issues = "https://github.com/wispsy/serve-runner/issues"
+Documentation = "https://github.com/wispsy/serve-runner/tree/main/docs"
+
+[tool.uv.build-backend]
+source-include = ["tests/**", "docs/**", "scripts/**", "IMPLEMENTATION_PLAN.md"]
