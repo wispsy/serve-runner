@@ -1,0 +1,15 @@
+# serve-runner
+
+A general-purpose Python service runtime and subprocess supervisor.
+
+Python >=3.14. Linux and macOS are the initial qualification targets. No external Python runtime dependencies. The current 0.1.0 source label is unreleased; the initial APIs are a bounded developer foundation.
+
+See [getting started and supported behavior](docs/README.md), the [coordinated implementation plan](IMPLEMENTATION_PLAN.md), and [Project 32](https://github.com/orgs/wispsy/projects/32).
+
+```sh
+uv sync --locked
+uv run serve-runner --help
+uv run python -m unittest discover -s tests -v
+```
+
+[Development and releases](docs/development.md) describes testing, artifact checks and Trusted Publishing. Protocol/security/production claims depend on their explicit qualification issues.
