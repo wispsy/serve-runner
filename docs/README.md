@@ -1,6 +1,6 @@
 # Service topology
 
-The initial foundation defines immutable service declarations, finite restart/stop budgets and a deterministic dependency graph. It uses argument vectors, never shell command strings. Process execution is delivered by RUN-02; application health and worker pools are later tasks. No HTTP or messaging package is imported.
+The initial runtime defines immutable service declarations, finite restart/stop budgets, a deterministic dependency graph and subprocess supervision. It uses argument vectors, never shell command strings. Application health and worker pools are later tasks. No HTTP or messaging package is imported.
 
 ```toml
 # serve.toml
@@ -29,3 +29,30 @@ Run `uv run serve-runner validate serve.toml`. Python executable resolution uses
 The initial model is single-use. A new run uses a new runtime instance. `running` initially means a process was spawned; liveness/readiness checks arrive in RUN-04. This distinction must remain visible to operators.
 
 See [development and releases](development.md) and the [implementation plan](../IMPLEMENTATION_PLAN.md).
+
+## Run services
+
+`uv run serve-runner start serve.toml` supervises the example above until the command completes. For long-lived services it waits until SIGINT/SIGTERM or a terminal service failure. Output inherits the parent stdout/stderr and stdin is disconnected; no output pipe or interactive terminal is created. The CLI returns 0 for clean completion/requested stop and 1 for terminal process failure, restart exhaustion or an execution error. Invalid configuration returns 2.
+
+```python
+import asyncio
+import sys
+from serve_runner import Manager, Service, Supervisor
+
+async def example():
+    supervisor = Supervisor(Manager([
+        Service("once", (sys.executable, "-c", "print('hello')")),
+    ]))
+    result = await supervisor.run()
+    print(result, supervisor.statuses["once"])
+
+asyncio.run(example())
+```
+
+For long-lived async use, own the run task and call `supervisor.stop()` from its event loop. `started` means all initial subprocesses were spawned, not that the applications are ready. A launch failure raises an execution exception and cleans up previously started services. The synchronous `run_sync()` wrapper installs/restores supported signal handlers. Instances are single-use.
+
+`never` does not restart; `on-failure` retries nonzero exits; `always` also retries clean exits. `max_restarts` counts additional launches after the initial process. Backoff starts at backoff_initial, doubles and caps at backoff_max; stop interrupts the wait. Exhaustion is a supervisor failure even if an always-restarted process last exited zero. A service that finishes successfully stays exited while other services run; a terminal failure stops the topology. Dependency ordering guarantees process-spawn order only; application readiness and failure propagation policies arrive in RUN-04.
+
+Shutdown cancels restart monitors, then terminates services in reverse dependency order. On POSIX each service starts a new session/process group. SIGTERM goes to the group, followed by SIGKILL after timeout_stop, and the direct child is reaped. Descendants left in the group after a leader exits are also terminated before replacement. Descendants that deliberately detach into another session are outside this guarantee; use systemd/OS isolation for that case. Process reaping and signal delivery depend on OS scheduling; uninterruptible kernel work cannot be given a hard wall-clock bound. On non-POSIX systems only direct-process termination exists and support is not yet qualified. Windows is not advertised.
+
+The initial runtime has no daemon/control socket, status command, jobs database, scheduling, worker pools, resource isolation or network protocol implementation. Later tasks own those capabilities. This profile is for development qualification; production deployment has separate evidence gates.

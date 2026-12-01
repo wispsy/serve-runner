@@ -2,8 +2,9 @@
 
 from .config import load_config
 from .models import Manager, RestartPolicy, Service, ServiceState, transition
+from .supervisor import ServiceStatus, Supervisor
 
-__all__ = ["Manager", "RestartPolicy", "Service", "ServiceState", "load_config", "transition"]
+__all__ = ["Manager", "RestartPolicy", "Service", "ServiceState", "ServiceStatus", "Supervisor", "load_config", "transition"]
 
 
 def main() -> None:
