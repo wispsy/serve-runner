@@ -107,7 +107,7 @@ class JobWorkerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.queue.get(job.id).result, b'HELLO')
         await worker.stop()
         job = self.queue.submit('process', b'hello', max_attempts=1)
-        worker = QueueWorker(self.queue, {'process': ProcessJobHandler(handler.command, max_output_bytes=2)})
+        worker = QueueWorker(self.queue, {'process': ProcessJobHandler((sys.executable, '-c', 'import sys;sys.stdout.buffer.write(b"x"*1048576)'), max_output_bytes=2)})
         await worker.start(())
         self.addAsyncCleanup(worker.stop)
         await self.wait_for(lambda: self.queue.get(job.id).state == JobState.FAILED)

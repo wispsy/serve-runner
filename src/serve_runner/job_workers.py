@@ -181,9 +181,15 @@ class ProcessJobHandler:
 
     async def _run(self, context):
         context.check_cancelled()
-        process = await asyncio.create_subprocess_exec(*self.command, cwd=self.cwd, env=self.env,
+        creation = asyncio.create_task(asyncio.create_subprocess_exec(*self.command, cwd=self.cwd, env=self.env,
             stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
-            start_new_session=True, limit=min(self.max_output_bytes, 65536))
+            start_new_session=True, limit=min(self.max_output_bytes, 65536)))
+        try:
+            process = await asyncio.shield(creation)
+        except asyncio.CancelledError:
+            process = await creation
+            await self._terminate(process)
+            raise
         async def feed():
             try:
                 process.stdin.write(context.job.payload)
@@ -209,7 +215,18 @@ class ProcessJobHandler:
             context.check_cancelled()
             return bytes(output)
         finally:
-            # Also terminate descendants whose leader already exited.
+            await self._terminate(process)
+            feeder.cancel()
+            await asyncio.gather(feeder, return_exceptions=True)
+
+    async def _terminate(self, process):
+        # Discard pending output so a full pipe cannot prevent process reaping.
+        async def discard():
+            while await process.stdout.read(65536):
+                pass
+        drainer = asyncio.create_task(discard())
+        try:
+            process.stdin.close()
             try:
                 os.killpg(process.pid, signal.SIGTERM)
             except ProcessLookupError:
@@ -219,11 +236,15 @@ class ProcessJobHandler:
                     await process.wait()
             except TimeoutError:
                 pass
-            finally:
-                try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                await process.wait()
-                feeder.cancel()
-                await asyncio.gather(feeder, return_exceptions=True)
+        finally:
+            # Also terminate descendants whose leader has already exited.
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            # asyncio Process has no public pipe-close API. Closing the owned
+            # transport releases paused readers and inherited pipe descriptors.
+            process._transport.close()
+            await process.wait()
+            drainer.cancel()
+            await asyncio.gather(drainer, return_exceptions=True)
