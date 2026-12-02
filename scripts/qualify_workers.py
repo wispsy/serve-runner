@@ -1,6 +1,7 @@
 """Real ASGI worker composition and continuous traffic through pool mutations."""
 
 import asyncio
+from contextlib import suppress
 import json
 import os
 from pathlib import Path
@@ -8,8 +9,15 @@ import signal
 import sys
 import tempfile
 
-from serve_asgi import Config, LifespanError, Listener, Server
 from serve_runner import ASGIWorker, CommandWorker, HealthPolicy, ListeningSocket, Service, WorkerPool
+
+REQUEST_TIMEOUT = 2.0
+MAX_ATTEMPTS = 3
+MAX_RETRIES = 10
+
+
+class BeforeResponseClosed(ConnectionError):
+    """A read-only probe's transport closed before any response was observed."""
 
 
 def application(name, *, fail=False):
@@ -23,12 +31,15 @@ def application(name, *, fail=False):
             await receive()
             await send({"type": "lifespan.shutdown.complete"})
         else:
-            await send({"type": "http.response.start", "status": 200})
-            await send({"type": "http.response.body", "body": name.encode()})
+            body = name.encode()
+            await send({"type": "http.response.start", "status": 200,
+                        "headers": [(b"content-length", str(len(body)).encode())]})
+            await send({"type": "http.response.body", "body": body})
     return app
 
 
 async def process_worker():
+    from serve_asgi import Config, Listener, Server
     server = Server(application(os.environ["SERVE_WORKER_ID"]), Config(lifespan="on", timeout_shutdown=0.1),
                     listener=Listener(fd=int(os.environ["SERVE_LISTEN_FDS"])))
     loop = asyncio.get_running_loop()
@@ -55,34 +66,69 @@ async def process_worker():
 
 
 async def request(address):
-    reader, writer = await asyncio.open_connection(*address)
+    writer = None
     try:
-        writer.write(b"GET / HTTP/1.1\r\nHost: fixture\r\nConnection: close\r\n\r\n")
-        await writer.drain()
-        response = await asyncio.wait_for(reader.read(), 2)
-        assert response.startswith(b"HTTP/1.1 200"), response[:64]
-        return response.partition(b"\r\n\r\n")[2].decode()
+        async with asyncio.timeout(REQUEST_TIMEOUT):
+            try:
+                reader, writer = await asyncio.open_connection(*address)
+                writer.write(b"GET / HTTP/1.1\r\nHost: fixture\r\nConnection: close\r\n\r\n")
+                await writer.drain()
+                first = await reader.read(1)
+            except ConnectionError:
+                raise BeforeResponseClosed("connection closed before response") from None
+            if not first:
+                raise BeforeResponseClosed("connection closed before response")
+            # After the first byte, every read/framing/status/body failure is final.
+            response = first + await reader.read()
+            head, separator, body = response.partition(b"\r\n\r\n")
+            lines = head.split(b"\r\n")
+            assert separator and lines[0].split(b" ", 2)[:2] == [b"HTTP/1.1", b"200"], "invalid probe response"
+            headers = dict(line.lower().split(b": ", 1) for line in lines[1:])
+            length = headers.get(b"content-length", b"")
+            assert length.isdigit() and len(body) == int(length) <= 1024, "incomplete probe response"
+            return body.decode("ascii")
     finally:
-        writer.close()
-        await writer.wait_closed()
+        if writer is not None:
+            writer.close()
+            with suppress(OSError):
+                await writer.wait_closed()
 
 
-async def traffic(address):
+async def traffic(address, known_workers, *, count=100, operation=None):
+    operation = request if operation is None else operation
     names = []
-    for _ in range(100):
-        names.append(await request(address))
+    attempts = retries = 0
+    for _ in range(count):
+        for attempt in range(MAX_ATTEMPTS):
+            attempts += 1
+            try:
+                name = await operation(address)
+            except BeforeResponseClosed:
+                if attempt + 1 == MAX_ATTEMPTS:
+                    raise AssertionError("transport attempt budget exhausted") from None
+                retries += 1
+                assert retries <= MAX_RETRIES, "retirement retry budget exhausted"
+                await asyncio.sleep(0.002)
+            else:
+                assert name in known_workers, "unexpected probe worker identity"
+                names.append(name)
+                break
         await asyncio.sleep(0.002)
-    return names
+    return {"workers": names, "transport_attempts": attempts, "connection_retries": retries}
 
 
 async def exercise():
+    from serve_asgi import Config, LifespanError, Listener, Server
+    async_workers = set()
     def async_factory(name, *, fail=False):
+        if not fail:
+            async_workers.add(name)
         return ASGIWorker(lambda fd: Server(application(name, fail=fail), Config(lifespan="on", timeout_shutdown=0.1), listener=Listener(fd=fd)))
     listener = ListeningSocket.tcp()
     pool = WorkerPool(async_factory, [listener], size=2)
     async with pool:
         address, descriptor = listener.address, listener.socket.fileno()
-        requests = asyncio.create_task(traffic(address))
+        requests = asyncio.create_task(traffic(address, async_workers))
         try:
             await pool.scale(3)
             await pool.roll()
@@ -95,14 +141,17 @@ async def exercise():
                 failed = True
             assert failed and tuple(pool.workers) == old and pool.ready
             assert listener.socket.fileno() == descriptor
-            assert len(await requests) == 100
+            async_report = await requests
+            assert len(async_report["workers"]) == 100
         finally:
             requests.cancel()
             await asyncio.gather(requests, return_exceptions=True)
     assert listener.socket.fileno() == -1
     with tempfile.TemporaryDirectory(prefix="asgi-workers-", dir="/tmp") as temporary:
         directory = Path(temporary)
+        process_workers = set()
         def command_factory(name):
+            process_workers.add(name)
             heartbeat = directory / name
             return CommandWorker(Service(name, (sys.executable, "-I", str(Path(__file__).resolve()), "--worker"),
                 env={"SERVE_HEARTBEAT": str(heartbeat)},
@@ -112,13 +161,14 @@ async def exercise():
         pool = WorkerPool(command_factory, [listener], size=2)
         pids = set()
         async with pool:
-            requests = asyncio.create_task(traffic(listener.address))
+            requests = asyncio.create_task(traffic(listener.address, process_workers))
             try:
                 pids.update(worker._supervisor.statuses[name].pid for name, worker in pool.workers.items())
                 await pool.roll()
                 await pool.scale(1)
                 pids.update(worker._supervisor.statuses[name].pid for name, worker in pool.workers.items())
-                assert len(await requests) == 100
+                process_report = await requests
+                assert len(process_report["workers"]) == 100
                 assert pool.ready
             finally:
                 requests.cancel()
@@ -132,6 +182,11 @@ async def exercise():
             else:
                 raise AssertionError("worker was not reaped")
     print(json.dumps({"async_asgi_requests": 100, "process_asgi_requests": 100,
+                      "async_transport_attempts": async_report["transport_attempts"],
+                      "async_connection_retries": async_report["connection_retries"],
+                      "process_transport_attempts": process_report["transport_attempts"],
+                      "process_connection_retries": process_report["connection_retries"],
+                      "max_attempts_per_request": MAX_ATTEMPTS, "max_retries_per_topology": MAX_RETRIES,
                       "scaling": "passed", "rolling": "passed", "warmup_rollback": "passed", "reaping": "passed"}))
 
 

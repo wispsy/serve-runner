@@ -41,7 +41,7 @@ for artifact in artifacts:
         subprocess.run(["uv", "pip", "install", "--python", str(python), str(artifact)], check=True)
         subprocess.run(["uv", "pip", "check", "--python", str(python)], check=True)
         subprocess.run([str(python), "-I", str(root / "scripts/smoke_installed.py")], cwd=directory, check=True)
-        for pattern in ("test_ipc.py", "test_jobs.py"):
+        for pattern in ("test_ipc.py", "test_jobs.py", "test_worker_profile.py"):
             subprocess.run([str(python), "-I", "-W", "error", "-m", "unittest", "discover", "-s", str(root / "tests"), "-p", pattern, "-v"], cwd=directory, check=True, env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"})
         executable = env / ("Scripts" if os.name == "nt" else "bin") / project["name"]
         subprocess.run([str(executable), "--help"], cwd=directory, check=True, stdout=subprocess.DEVNULL)
