@@ -41,9 +41,9 @@ The crash profile checks 20 abrupt restart cycles and 60 seconds of post-recover
 
 ```sh
 uv run --locked python -W error -m unittest discover -s tests -p test_public_api.py -v
-gh workflow run ci.yaml --ref test/RUN-14-stable-guarantees
-gh workflow run reliability.yaml --ref test/RUN-14-stable-guarantees -f cycles=20 -f seconds=60
-gh workflow run application.yaml --ref test/RUN-14-stable-guarantees
+gh workflow run ci.yaml --ref main
+gh workflow run reliability.yaml --ref main -f cycles=20 -f seconds=60
+gh workflow run application.yaml --ref main
 ```
 
 CI covers Linux/macOS source/installed contracts, portable installation, metadata/dependency checks, generated Linux profiles, ASGI handoff, optional durable workflow composition and installed restoration from explicit artifact hashes. The independent reliability and pinned Pretty Notebook topology workflows cover crash/soak, worker scaling, ingress, shared-state backup/restoration and prior-stack rollback. Retain run URLs/head SHAs, artifact identities and finite settings in the owning issue/PR. All required gates must pass before declaring a selected revision qualified; changed behavior invalidates its affected receipts. Passing source checks do not prove registry publication or deterministic byte-for-byte builds.
