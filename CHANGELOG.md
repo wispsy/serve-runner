@@ -1,5 +1,10 @@
 # Release notes
 
+## Handoff qualification correction — unreleased
+
+- Count completed read-only probes separately from bounded pre-response connection retries during worker retirement.
+- Reject partial/error responses and unexpected worker identities; retain independent workflow evidence after unrelated qualification failures.
+
 ## Durable jobs — unreleased
 
 - Replaceable persistent queue and private SQLite WAL implementation with atomic claims, lease fencing, retries, cancellation and bounded opaque checkpoints.
