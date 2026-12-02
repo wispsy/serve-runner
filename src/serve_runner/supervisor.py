@@ -13,6 +13,7 @@ from types import MappingProxyType
 from .models import Manager, RestartPolicy, Service, ServiceState, transition
 from .health import HealthResult, builtin_check
 from .resources import resource_snapshot
+from .secret_files import secret_environment
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,7 +88,7 @@ class Supervisor:
         self._state(service.name, ServiceState.STARTING, failure_reason=None)
         self._ready[service.name].clear()
         creation = asyncio.create_task(asyncio.create_subprocess_exec(
-            *command, cwd=service.cwd, env={key: value for key, value in os.environ.items() if key not in service.unset_env} | dict(service.env),
+            *command, cwd=service.cwd, env={key: value for key, value in os.environ.items() if key not in service.unset_env} | dict(service.env) | secret_environment(service),
             stdin=asyncio.subprocess.DEVNULL, start_new_session=os.name == "posix",
             **({"pass_fds": service.pass_fds} if os.name == "posix" else {}),
         ))

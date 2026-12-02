@@ -50,6 +50,7 @@ class CommandWorker:
         environment = {key: value for key, value in self.service.env.items() if key not in reserved}
         environment.update(SERVE_LISTEN_FDS=",".join(map(str, descriptors)), SERVE_WORKER_ID=self.service.name)
         service = replace(self.service, pass_fds=inherited, env=environment,
+                          env_files={key: path for key,path in self.service.env_files.items() if key not in reserved},
                           unset_env=tuple(dict.fromkeys(self.service.unset_env + reserved)))
         checks = {service.name: self.health_check} if self.health_check is not None else None
         if service.health.kind == "heartbeat" and self.health_check is None:

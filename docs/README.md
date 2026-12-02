@@ -55,7 +55,7 @@ For long-lived async use, own the run task and call `supervisor.stop()` from its
 
 Shutdown cancels restart monitors, then terminates services in reverse dependency order. On POSIX each service starts a new session/process group. SIGTERM goes to the group, followed by SIGKILL after timeout_stop, and the direct child is reaped. Descendants left in the group after a leader exits are also terminated before replacement. Descendants that deliberately detach into another session are outside this guarantee; use systemd/OS isolation for that case. Process reaping and signal delivery depend on OS scheduling; uninterruptible kernel work cannot be given a hard wall-clock bound. On non-POSIX systems only direct-process termination exists and support is not yet qualified. Windows is not advertised.
 
-The runtime has no daemon/control socket, status command, recurring scheduler or HTTP protocol implementation. Durable jobs have an explicit library API; OS resource ceilings remain opt-in. Deployment control and scheduled worker adapters have separate roadmap tasks. These are development qualification profiles; production deployment has separate evidence gates.
+The runtime provides optional authenticated local controls, reviewed deployment-profile generation and persistent scheduled/job worker adapters. OS resource ceilings remain opt-in. HTTP protocol handling remains application-server-owned. These are development qualification profiles; production deployment has separate evidence gates.
 
 [Initial developer qualification](qualification-v0.1.md) records the foundation release-review scope and reproduction commands.
 
@@ -70,3 +70,7 @@ The runtime has no daemon/control socket, status command, recurring scheduler or
 [Resource policy and crash recovery](resources-and-recovery.md) defines opt-in OS ceilings, scoped accounting and measured supervisor/worker death boundaries.
 
 [Durable jobs, leases and recovery](jobs.md) defines SQLite queue semantics, fenced attempts, cancellation, idempotency, backup and optional workflow composition.
+
+[Scheduled and queue workers](scheduling.md) defines persistent UTC/civil schedules, explicit missed-run/overlap policy and bounded async/process execution.
+
+[Deployment profiles and local control](operations.md) covers protected configuration, status/scale/reload/logs/stop, systemd/nginx generation and operational checks.

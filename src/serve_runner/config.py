@@ -1,7 +1,6 @@
 """A strict, deliberately small serve.toml profile."""
 
 from pathlib import Path
-import tomllib
 
 from .models import Manager, Service
 from .health import HealthPolicy
@@ -9,13 +8,16 @@ from .resources import ResourcePolicy
 
 
 def load_config(path: str | Path) -> Manager:
-    with open(path, "rb") as source:
-        config = tomllib.load(source)
-    if set(config) != {"services"} or not isinstance(config["services"], dict):
-        raise ValueError("configuration must contain only a services table")
+    from .operations import load_profile
+    return load_profile(path).manager
+
+
+def _manager(definitions) -> Manager:
+    if not isinstance(definitions, dict):
+        raise ValueError("services must be a table")
     services = []
     allowed = set(Service.__dataclass_fields__) - {"name"}
-    for name, fields in config["services"].items():
+    for name, fields in definitions.items():
         if not isinstance(fields, dict) or set(fields) - allowed:
             raise ValueError(f"invalid or unknown configuration fields for {name}")
         fields = dict(fields)

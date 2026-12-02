@@ -41,6 +41,19 @@ jobs:
         run: |
           uv build
           uv run --locked python scripts/check_distributions.py
+      - name: Verify generated systemd and nginx profiles
+        id: operations
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          TASK_NGINX_BIN=$(uv run --locked python scripts/build_ingress.py /tmp/runner-operations-nginx)
+          uv run --locked python scripts/qualify_operations.py --nginx "$TASK_NGINX_BIN" --output reports/operations.json
+      - name: Retain generated profile qualification
+        if: ${{ always() && steps.operations.outcome != 'skipped' }}
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: operations-${{ matrix.os }}
+          path: reports/operations.json
+          if-no-files-found: error
       - name: Qualify ASGI worker handoff and rolling traffic
         run: uv run --locked --group qualification python scripts/qualify_workers.py
       - name: Qualify optional durable workflow composition
