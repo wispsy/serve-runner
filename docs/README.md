@@ -60,3 +60,5 @@ The initial runtime has no daemon/control socket, status command, jobs database,
 [Initial developer qualification](qualification-v0.1.md) records the foundation release-review scope and reproduction commands.
 
 [Health and recovery](health.md) defines measured liveness/readiness, worker heartbeats, readiness prerequisites and stable-window restart budgets.
+
+[Private local IPC](ipc.md) provides authenticated bounded pub/sub and a structural gateway transport seam.
