@@ -1,15 +1,18 @@
 """Finite subprocess supervision; health-based readiness is a separate layer."""
 
 import asyncio
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
+import json
 import os
 import signal
 import random
 import time
+import sys
 from types import MappingProxyType
 
 from .models import Manager, RestartPolicy, Service, ServiceState, transition
 from .health import HealthResult, builtin_check
+from .resources import resource_snapshot
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +61,10 @@ class Supervisor:
     def processes(self):
         return MappingProxyType(self._processes)
 
+    @property
+    def resource_usage(self):
+        return resource_snapshot()
+
     def stop(self) -> None:
         """Request reverse-order termination from this run's event loop."""
         self._stop.set()
@@ -73,10 +80,14 @@ class Supervisor:
     async def _spawn(self, service: Service) -> asyncio.subprocess.Process:
         if service.pass_fds and os.name != "posix":
             raise NotImplementedError("descriptor handoff requires POSIX")
+        command = service.command
+        if service.resources is not None:
+            service.resources.validate_platform()
+            command = (sys.executable, "-I", "-m", "serve_runner._exec", json.dumps(asdict(service.resources)), *command)
         self._state(service.name, ServiceState.STARTING, failure_reason=None)
         self._ready[service.name].clear()
         creation = asyncio.create_task(asyncio.create_subprocess_exec(
-            *service.command, cwd=service.cwd, env={key: value for key, value in os.environ.items() if key not in service.unset_env} | dict(service.env),
+            *command, cwd=service.cwd, env={key: value for key, value in os.environ.items() if key not in service.unset_env} | dict(service.env),
             stdin=asyncio.subprocess.DEVNULL, start_new_session=os.name == "posix",
             **({"pass_fds": service.pass_fds} if os.name == "posix" else {}),
         ))

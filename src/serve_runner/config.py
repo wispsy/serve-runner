@@ -5,6 +5,7 @@ import tomllib
 
 from .models import Manager, Service
 from .health import HealthPolicy
+from .resources import ResourcePolicy
 
 
 def load_config(path: str | Path) -> Manager:
@@ -33,5 +34,9 @@ def load_config(path: str | Path) -> Manager:
             if not isinstance(fields["health"], dict):
                 raise ValueError("health must be a table")
             fields["health"] = HealthPolicy(**fields["health"])
+        if "resources" in fields:
+            if not isinstance(fields["resources"], dict):
+                raise ValueError("resources must be a table")
+            fields["resources"] = ResourcePolicy(**fields["resources"])
         services.append(Service(name, **fields))
     return Manager(services)
