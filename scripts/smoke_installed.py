@@ -64,3 +64,18 @@ async def health_profile():
         runtime.stop()
         assert await asyncio.wait_for(task, 5) == 0
 asyncio.run(health_profile())
+
+async def ipc_profile():
+    from serve_runner import IPCClient, IPCServer
+    with tempfile.TemporaryDirectory(prefix="ipc-") as directory:
+        path = Path(directory) / "events.sock"
+        credentials = {"one": b"a" * 32, "two": b"b" * 32}
+        async with IPCServer(path, credentials):
+            async with await IPCClient.connect(path, "one", credentials["one"]) as first:
+                async with await IPCClient.connect(path, "two", credentials["two"]) as second:
+                    await first.subscribe("events")
+                    report = await second.publish("events", b"installed")
+                    assert report.accepted == 1
+                    assert (await first.receive()).payload == b"installed"
+        assert not path.exists()
+asyncio.run(ipc_profile())

@@ -1,5 +1,10 @@
 # Release notes
 
+## Local IPC — unreleased
+
+- Private owned Unix endpoints, per-peer credentials, versioned bounded pub/sub and explicit delivery/reconnection behavior.
+- Cancellation-safe transport cleanup, output/client backpressure and a structural gateway transport seam.
+
 ## Health recovery — unreleased
 
 - Injectable bounded probes, TCP/worker-heartbeat health, explicit application-readiness gates and progress snapshots.
