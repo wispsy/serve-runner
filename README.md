@@ -21,3 +21,5 @@ uv run python -m unittest discover -s tests -v
 [Deployment profiles and local control](docs/operations.md) covers protected configuration, status/scale/reload/logs/stop, systemd/nginx generation and operational checks.
 
 [Backup, restoration and rollback](docs/restoration.md) defines coordinated state boundaries, lease reconciliation and the installed-artifact recovery rehearsal.
+
+[Service compatibility and guarantees](docs/stability.md) records the v1 public API, platform matrix and recovery/shutdown qualification boundaries.
