@@ -41,6 +41,24 @@ jobs:
         run: |
           uv build
           uv run --locked python scripts/check_distributions.py
+      - name: Check out retained restoration baseline
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 2019b17f98d49a8c20152db75ec8dfd84e4cd66c
+          path: .restoration-baseline
+          persist-credentials: false
+      - name: Rehearse interrupted upgrade and restoration from installed artifacts
+        id: restoration
+        run: |
+          uv build --project .restoration-baseline --out-dir "$RUNNER_TEMP/restoration-wheels"
+          uv run --locked python -W error scripts/qualify_restoration.py --previous-wheel "$RUNNER_TEMP/restoration-wheels/serve_runner-0.1.0-py3-none-any.whl" --candidate-wheel dist/serve_runner-0.1.0-py3-none-any.whl --output reports/restoration.json
+      - name: Retain restoration receipt
+        if: ${{ always() && steps.restoration.outcome != 'skipped' }}
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: restoration-${{ matrix.os }}
+          path: reports/restoration.json
+          if-no-files-found: error
       - name: Verify generated systemd and nginx profiles
         id: operations
         if: matrix.os == 'ubuntu-latest'

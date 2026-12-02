@@ -19,3 +19,5 @@ uv run python -m unittest discover -s tests -v
 [Scheduled and queue workers](docs/scheduling.md) defines persistent UTC/civil schedules, explicit missed-run/overlap policy and bounded async/process execution.
 
 [Deployment profiles and local control](docs/operations.md) covers protected configuration, status/scale/reload/logs/stop, systemd/nginx generation and operational checks.
+
+[Backup, restoration and rollback](docs/restoration.md) defines coordinated state boundaries, lease reconciliation and the installed-artifact recovery rehearsal.

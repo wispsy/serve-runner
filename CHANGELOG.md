@@ -1,5 +1,11 @@
 # Release notes
 
+## Restoration and rollback — unreleased
+
+- Installed prior/candidate artifact rehearsal with real process death during an upgrade transaction.
+- Clean coordinated snapshot restore, lease/terminal-state reconciliation, schedule cursor preservation and application-owned effect idempotency.
+- Recoverable deployment guidance and Linux/macOS restoration receipts with artifact hashes.
+
 ## Deployment controls — unreleased
 
 - Authenticated bounded local status/inspect/scale/reload/logs/stop with protected runtime directories and secret-file references.

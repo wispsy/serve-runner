@@ -74,3 +74,5 @@ The runtime provides optional authenticated local controls, reviewed deployment-
 [Scheduled and queue workers](scheduling.md) defines persistent UTC/civil schedules, explicit missed-run/overlap policy and bounded async/process execution.
 
 [Deployment profiles and local control](operations.md) covers protected configuration, status/scale/reload/logs/stop, systemd/nginx generation and operational checks.
+
+[Backup, restoration and rollback](restoration.md) defines coordinated state boundaries, lease reconciliation and the installed-artifact recovery rehearsal.
