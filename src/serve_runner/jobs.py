@@ -230,6 +230,11 @@ class SQLiteJobQueue:
             raise QueueError("queue_database_unavailable") from None
 
     def submit(self, kind, payload, *, idempotency_key=None, max_attempts=3, retry_delay=1, not_before=None):
+        with self._transaction():
+            return self._submit(kind, payload, idempotency_key=idempotency_key, max_attempts=max_attempts,
+                                retry_delay=retry_delay, not_before=not_before)
+
+    def _submit(self, kind, payload, *, idempotency_key=None, max_attempts=3, retry_delay=1, not_before=None):
         _identifier(kind)
         self._bytes(payload, self.limits.max_payload_bytes)
         if idempotency_key is not None:
@@ -240,22 +245,21 @@ class SQLiteJobQueue:
         if not_before is not None:
             not_before = _number(not_before, 0, 2**53)
         fingerprint = hashlib.sha256(json.dumps([kind, max_attempts, retry_delay, not_before], separators=(",", ":")).encode() + b"\0" + payload).digest()
-        with self._transaction():
-            now = self._now()
-            if idempotency_key is not None:
-                existing = self._db.execute("SELECT * FROM jobs WHERE idempotency_key=?", (idempotency_key,)).fetchone()
-                if existing is not None:
-                    if not hmac.compare_digest(existing["request_hash"], fingerprint):
-                        raise IdempotencyConflict("idempotency_key_conflict")
-                    return _job(existing)
-            if self._db.execute("SELECT count(*) FROM jobs").fetchone()[0] >= self.limits.max_jobs:
-                raise QueueFull("queue_job_limit")
-            job_id = uuid4().hex
-            self._db.execute("""INSERT INTO jobs(id,kind,payload,state,max_attempts,available_at,created_at,updated_at,
-                             retry_delay,idempotency_key,request_hash) VALUES(?,?,?,'queued',?,?,?,?,?,?,?)""",
-                             (job_id, kind, payload, max_attempts, now if not_before is None else not_before,
-                              now, now, retry_delay, idempotency_key, fingerprint))
-            return _job(self._get(job_id))
+        now = self._now()
+        if idempotency_key is not None:
+            existing = self._db.execute("SELECT * FROM jobs WHERE idempotency_key=?", (idempotency_key,)).fetchone()
+            if existing is not None:
+                if not hmac.compare_digest(existing["request_hash"], fingerprint):
+                    raise IdempotencyConflict("idempotency_key_conflict")
+                return _job(existing)
+        if self._db.execute("SELECT count(*) FROM jobs").fetchone()[0] >= self.limits.max_jobs:
+            raise QueueFull("queue_job_limit")
+        job_id = uuid4().hex
+        self._db.execute("""INSERT INTO jobs(id,kind,payload,state,max_attempts,available_at,created_at,updated_at,
+                         retry_delay,idempotency_key,request_hash) VALUES(?,?,?,'queued',?,?,?,?,?,?,?)""",
+                         (job_id, kind, payload, max_attempts, now if not_before is None else not_before,
+                          now, now, retry_delay, idempotency_key, fingerprint))
+        return _job(self._get(job_id))
 
     def _reconcile(self, now):
         result = self._db.execute("""UPDATE jobs SET

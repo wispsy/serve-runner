@@ -1,5 +1,10 @@
 # Release notes
 
+## Scheduled workers — unreleased
+
+- Transactional schedule cursors and durable materialization with explicit UTC/DST, missed-run and overlap policies.
+- Bounded queue/scheduler workers, automatic lease renewal and fixed-command process handlers with cancellation and output caps.
+
 ## Handoff qualification correction — unreleased
 
 - Count completed read-only probes separately from bounded pre-response connection retries during worker retirement.

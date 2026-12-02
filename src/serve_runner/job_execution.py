@@ -4,7 +4,7 @@ import asyncio
 from dataclasses import replace
 from typing import Protocol
 
-from .jobs import Job, JobCancelled, JobLease, JobQueue, LeaseLost, QueueError
+from .jobs import Job, JobCancelled, JobLease, JobQueue, LeaseLost, QueueError, _number
 
 
 class JobContext:
@@ -29,12 +29,15 @@ class JobHandler(Protocol):
     async def __call__(self, context: JobContext) -> bytes | None: ...
 
 
-async def execute_job(queue: JobQueue, lease: JobLease, handler: JobHandler) -> Job:
+async def execute_job(queue: JobQueue, lease: JobLease, handler: JobHandler, *, timeout: float | None = None) -> Job:
     """Execute one explicitly claimed attempt; no background renewal or hidden loop."""
+    if timeout is not None:
+        _number(timeout, 0.001, 86400)
     context = JobContext(queue, lease)
     try:
         context.check_cancelled()
-        result = await handler(context)
+        async with asyncio.timeout(timeout):
+            result = await handler(context)
         return queue.complete(context.lease, result)
     except JobCancelled:
         return queue.acknowledge_cancel(context.lease)
@@ -50,6 +53,11 @@ async def execute_job(queue: JobQueue, lease: JobLease, handler: JobHandler) -> 
             # Preserve cancellation when persistence is unavailable; expiry recovers.
             pass
         raise
+    except TimeoutError:
+        try:
+            return queue.fail(context.lease, error_code="handler_timeout")
+        except JobCancelled:
+            return queue.acknowledge_cancel(context.lease)
     except Exception:
         try:
             return queue.fail(context.lease, error_code="handler_failed")

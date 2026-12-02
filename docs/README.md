@@ -70,3 +70,5 @@ The runtime has no daemon/control socket, status command, recurring scheduler or
 [Resource policy and crash recovery](resources-and-recovery.md) defines opt-in OS ceilings, scoped accounting and measured supervisor/worker death boundaries.
 
 [Durable jobs, leases and recovery](jobs.md) defines SQLite queue semantics, fenced attempts, cancellation, idempotency, backup and optional workflow composition.
+
+[Scheduled and queue workers](scheduling.md) defines persistent UTC/civil schedules, explicit missed-run/overlap policy and bounded async/process execution.
