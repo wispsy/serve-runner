@@ -147,13 +147,17 @@ def generate_systemd(profile, config_path, executable, *, user='serve-runtime', 
             'NoNewPrivileges=true\nPrivateTmp=true\n\n[Install]\nWantedBy=multi-user.target\n')
 
 
-def generate_nginx(*, host='127.0.0.1', port=8000, server_name='localhost'):
+def generate_nginx(*, host='127.0.0.1', port=8000, server_name='localhost', listen_host='0.0.0.0', listen_port=80):
     address = ip_address(host)
+    listener = ip_address(listen_host)
+    if type(listen_port) is not int or not 1 <= listen_port <= 65535:
+        raise ValueError("nginx listen port must be 1-65535")
+    listening = f"[{listener}]:{listen_port}" if listener.version == 6 else f"{listener}:{listen_port}"
     if not address.is_loopback or type(port) is not int or not 1 <= port <= 65535 or not isinstance(server_name, str) or re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]{0,252}', server_name) is None:
         raise ValueError('nginx profile requires a loopback upstream and a valid server name')
     upstream = f'[{address}]:{port}' if address.version == 6 else f'{address}:{port}'
     return (f'map $http_upgrade $connection_upgrade {{ default upgrade; "" close; }}\n'
-            f'upstream application {{ server {upstream}; }}\nserver {{\n    listen 80;\n    server_name {server_name};\n'
+            f'upstream application {{ server {upstream}; }}\nserver {{\n    listen {listening};\n    server_name {server_name};\n'
             '    client_max_body_size 1m;\n    location / {\n        proxy_pass http://application;\n'
             '        proxy_http_version 1.1;\n        proxy_set_header Host $host;\n'
             '        proxy_set_header Upgrade $http_upgrade;\n        proxy_set_header Connection $connection_upgrade;\n'

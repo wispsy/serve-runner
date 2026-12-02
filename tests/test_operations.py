@@ -56,7 +56,8 @@ class ProfileTests(Fixture, unittest.TestCase):
         self.assertIn('KillMode=control-group', unit)
         self.assertIn('Type=simple', unit)
         self.assertIn('proxy_set_header X-Forwarded-For $remote_addr;', generate_nginx())
-        for args in ({'host': '0.0.0.0'}, {'server_name': 'host; injection'}, {'port': True}):
+        self.assertIn('listen 127.0.0.1:8080;', generate_nginx(listen_host='127.0.0.1', listen_port=8080))
+        for args in ({'host': '0.0.0.0'}, {'server_name': 'host; injection'}, {'port': True}, {'listen_port': True}, {'listen_host': 'host; invalid'}):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 generate_nginx(**args)
         with self.assertRaises(ValueError):

@@ -38,10 +38,12 @@ def main() -> None:
     generate.add_argument('--host', default='127.0.0.1')
     generate.add_argument('--port', type=int, default=8000)
     generate.add_argument('--server-name', default='localhost')
+    generate.add_argument('--listen-host', default='0.0.0.0')
+    generate.add_argument('--listen-port', type=int, default=80)
     args = parser.parse_args()
     try:
         if args.command == 'generate' and args.profile == 'nginx':
-            print(generate_nginx(host=args.host, port=args.port, server_name=args.server_name), end='')
+            print(generate_nginx(host=args.host, port=args.port, server_name=args.server_name, listen_host=args.listen_host, listen_port=args.listen_port), end='')
             return
         overrides = {name: getattr(args, source) for name,source in (('directory', 'runtime_dir'), ('token_file', 'token_file')) if hasattr(args, source)}
         profile = load_profile(args.config, overrides=overrides)

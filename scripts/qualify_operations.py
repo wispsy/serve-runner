@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -26,8 +27,11 @@ def qualify(nginx, systemd):
             units.append(str(path))
         if systemd:
             subprocess.run([systemd, 'verify', '--man=no', *units], check=True, capture_output=True)
+        with socket.socket() as reservation:
+            reservation.bind(('127.0.0.1', 0))
+            port = reservation.getsockname()[1]
         path = root / 'nginx.conf'
-        path.write_text(f'daemon off;\nmaster_process off;\nerror_log stderr;\npid {root / "nginx.pid"};\nevents {{}}\nhttp {{\naccess_log off;\nclient_body_temp_path {root / "body"};\nproxy_temp_path {root / "proxy"};\n' + generate_nginx() + '}\n')
+        path.write_text(f'daemon off;\nmaster_process off;\nerror_log stderr;\npid {root / "nginx.pid"};\nevents {{}}\nhttp {{\naccess_log off;\nclient_body_temp_path {root / "body"};\nproxy_temp_path {root / "proxy"};\n' + generate_nginx(listen_host='127.0.0.1', listen_port=port) + '}\n')
         subprocess.run([str(Path(nginx).absolute()), '-t', '-p', str(root) + '/', '-c', str(path)], check=True, capture_output=True)
         return {'systemd': 'pass' if systemd else 'not_available_on_this_platform',
                 'systemd_profiles': ['simple', 'notify'], 'nginx_syntax': 'pass',
