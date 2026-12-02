@@ -28,7 +28,7 @@ source-include = ["tests/**", "docs/**", "scripts/**", "IMPLEMENTATION_PLAN.md",
 
 [tool.uv.sources]
 serve-asgi = { git = "https://github.com/wispsy/serve-asgi", rev = "83bc98b5ed35f9933dac20e95097dcd7acbfd486" }
-serve-gateway = { git = "https://github.com/wispsy/serve-gateway", rev = "d0b114dd4b80504e1272638683ca51464ce91994" }
+serve-gateway = { git = "https://github.com/wispsy/serve-gateway", rev = "ca2b01c2fa613ab47da574cad0a59794711b7ddb" }
 
 [dependency-groups]
 qualification = ["serve-asgi"]
