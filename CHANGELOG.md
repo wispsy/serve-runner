@@ -1,5 +1,17 @@
 # Release notes
 
+## Core stable contract — unreleased
+
+- Versioned public constructor/method/dataclass/enum and coroutine contract checks from source and installed artifacts.
+- Compatibility/deprecation, private security reporting and explicit platform/lifecycle/IPC/job/recovery guarantees.
+- Stable qualification review of installation, crash/soak, handoff, restoration and application rollback receipts.
+
+## Restoration and rollback — unreleased
+
+- Installed prior/candidate artifact rehearsal with real process death during an upgrade transaction.
+- Clean coordinated snapshot restore, lease/terminal-state reconciliation, schedule cursor preservation and application-owned effect idempotency.
+- Recoverable deployment guidance and Linux/macOS restoration receipts with artifact hashes.
+
 ## Deployment controls — unreleased
 
 - Authenticated bounded local status/inspect/scale/reload/logs/stop with protected runtime directories and secret-file references.

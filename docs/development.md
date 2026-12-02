@@ -12,6 +12,8 @@ uv run --locked python scripts/check_distributions.py
 
 Run affected tests after behavior changes. Linux/macOS CI runs the relevant suite and both installed artifact smokes. Distribution checks verify name/version/Python/license/dependency metadata, source contents, console entry points and isolated API execution. Installed verification runs outside the checkout with isolated import paths. Resource/crash and application topology workflows retain their own evidence; the optional [workflow qualification](jobs.md) uses a separate development group and retains its receipt in CI.
 
+Manual CI accepts `macos_runner=macos-26-intel` (or `macos-15-intel`) when the standard Arm macOS pool cannot acquire a runner. For example: `gh workflow run ci.yaml --ref main -f macos_runner=macos-26-intel`. This selects a standard hosted runner and runs the same complete checks; ordinary PR/main defaults remain Linux plus `macos-latest`. Record the actual runner/architecture with the receipt. See the [available standard images](https://github.com/actions/runner-images#available-images).
+
 ## Release procedure
 
 1. Complete the owning milestone and record tests, source revision and operational limits in its issues/PRs.
