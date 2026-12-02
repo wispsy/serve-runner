@@ -1,5 +1,11 @@
 # Release notes
 
+## Optional connectivity — unreleased
+
+- Independently owned worker endpoints and opt-in capability checks with finite deadlines and fixed diagnostics.
+- Pinned installed browser-signaling topology with independent scaling/restart, affinity guidance and process/receipt cleanup.
+- Explicit relay infrastructure boundary; base runtime dependencies remain empty.
+
 ## Core stable contract — unreleased
 
 - Versioned public constructor/method/dataclass/enum and coroutine contract checks from source and installed artifacts.

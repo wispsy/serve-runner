@@ -1,0 +1,73 @@
+name: Optional connectivity qualification
+
+on:
+  pull_request:
+    paths:
+      - src/serve_runner/connectivity.py
+      - scripts/qualify_connectivity.py
+      - tests/test_connectivity.py
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/connectivity.yaml
+  push:
+    branches: [main]
+    paths:
+      - src/serve_runner/connectivity.py
+      - scripts/qualify_connectivity.py
+      - tests/test_connectivity.py
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/connectivity.yaml
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: connectivity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  topology:
+    name: Independent signaling owners and native browser data
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      - name: Read the explicitly selected development profile
+        id: profile
+        run: |
+          python - <<'PY'
+          import os, tomllib
+          from pathlib import Path
+          revision = tomllib.loads(Path("pyproject.toml").read_text())["tool"]["uv"]["sources"]["serve-gateway"]["rev"]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("revision=" + revision, file=output)
+          PY
+      - name: Check out the matching browser qualification profile
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: wispsy/serve-gateway
+          ref: ${{ steps.profile.outputs.revision }}
+          path: .connectivity-gateway
+          persist-credentials: false
+      - name: Install selected optional development tools
+        run: |
+          python -m pip install uv==0.13.9
+          uv sync --locked --group connectivity-qualification --no-editable
+          uv run --locked --group connectivity-qualification --no-editable python -m playwright install --with-deps chromium firefox
+      - name: Qualify independent scaling, recovery, browser signaling and cleanup
+        run: uv run --locked --group connectivity-qualification --no-editable python -I scripts/qualify_connectivity.py --gateway-source .connectivity-gateway --output reports/connectivity.json
+      - name: Retain sanitized topology receipt
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: connectivity-topology
+          path: reports/connectivity.json
+          if-no-files-found: error

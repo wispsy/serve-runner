@@ -78,3 +78,5 @@ The runtime provides optional authenticated local controls, reviewed deployment-
 [Backup, restoration and rollback](restoration.md) defines coordinated state boundaries, lease reconciliation and the installed-artifact recovery rehearsal.
 
 [Service compatibility and guarantees](stability.md) records the v1 public API, platform matrix and recovery/shutdown qualification boundaries.
+
+[Optional connectivity services](connectivity.md) composes independent signaling/relay worker adapters, explicit capability probes and the native browser topology profile.

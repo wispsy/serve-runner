@@ -23,3 +23,5 @@ uv run python -m unittest discover -s tests -v
 [Backup, restoration and rollback](docs/restoration.md) defines coordinated state boundaries, lease reconciliation and the installed-artifact recovery rehearsal.
 
 [Service compatibility and guarantees](docs/stability.md) records the v1 public API, platform matrix and recovery/shutdown qualification boundaries.
+
+[Optional connectivity services](docs/connectivity.md) covers independent signaling endpoints, explicit capability opt-ins and browser topology qualification.

@@ -6,6 +6,10 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      connectivity_qualification:
+        description: Run the installed optional signaling topology with Chromium and Firefox
+        type: boolean
+        default: false
       macos_runner:
         description: Standard macOS runner (Intel can avoid Arm capacity delays)
         type: choice
@@ -23,6 +27,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  connectivity:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.connectivity_qualification }}
+    uses: ./.github/workflows/connectivity.yaml
   verify:
     name: Verify (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
