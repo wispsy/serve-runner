@@ -1,5 +1,11 @@
 # Release notes
 
+## Worker pools — unreleased
+
+- Parent-owned TCP/Unix/activated listeners with explicit descriptor inheritance and cleanup.
+- Async, injected ASGI and command workers with health-gated scaling, rolling replacement and failed-warmup rollback.
+- Optional readiness/watchdog notifications and real ASGI traffic qualification across async/process workers.
+
 ## Local IPC — unreleased
 
 - Private owned Unix endpoints, per-peer credentials, versioned bounded pub/sub and explicit delivery/reconnection behavior.

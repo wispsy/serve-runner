@@ -40,3 +40,5 @@ jobs:
         run: |
           uv build
           uv run --locked python scripts/check_distributions.py
+      - name: Qualify ASGI worker handoff and rolling traffic
+        run: uv run --locked --group qualification python scripts/qualify_workers.py
