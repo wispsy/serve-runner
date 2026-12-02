@@ -73,6 +73,8 @@ class Schedule:
 
     def next_after(self, after):
         if self.interval_seconds is not None:
+            if after < self.start_at:
+                return self.start_at
             n = max(0, math.floor((after - self.start_at) / self.interval_seconds) + 1)
             return self.start_at + n * self.interval_seconds
         date = datetime.fromtimestamp(max(after, self.start_at), ZoneInfo(self.timezone)).date()
