@@ -1,6 +1,6 @@
 # Service topology
 
-The initial runtime defines immutable service declarations, finite restart/stop budgets, a deterministic dependency graph and subprocess supervision. It uses argument vectors, never shell command strings. Application health and worker pools are later tasks. No HTTP or messaging package is imported.
+The initial runtime defines immutable service declarations, finite restart/stop budgets, a deterministic dependency graph and subprocess supervision. It uses argument vectors, never shell command strings. Application health and readiness policies are available; worker pools are a later task. No HTTP or messaging package is imported.
 
 ```toml
 # serve.toml
@@ -58,3 +58,5 @@ Shutdown cancels restart monitors, then terminates services in reverse dependenc
 The initial runtime has no daemon/control socket, status command, jobs database, scheduling, worker pools, resource isolation or network protocol implementation. Later tasks own those capabilities. This profile is for development qualification; production deployment has separate evidence gates.
 
 [Initial developer qualification](qualification-v0.1.md) records the foundation release-review scope and reproduction commands.
+
+[Health and recovery](health.md) defines measured liveness/readiness, worker heartbeats, readiness prerequisites and stable-window restart budgets.

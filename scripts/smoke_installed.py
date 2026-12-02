@@ -47,3 +47,20 @@ async def cli_profile():
                     except ProcessLookupError:
                         pass
 asyncio.run(cli_profile())
+
+async def health_profile():
+    from serve_runner import HealthPolicy, HealthResult
+    async def probe(service, process):
+        return HealthResult(True, True, progress=1)
+    item = serve_runner.Service("healthy", (sys.executable, "-c", "import time; time.sleep(60)"), health=HealthPolicy(interval=0.01), timeout_stop=0.1)
+    runtime = serve_runner.Supervisor(serve_runner.Manager([item]), health_checks={"healthy": probe})
+    task = asyncio.create_task(runtime.run())
+    try:
+        async with asyncio.timeout(5):
+            while not runtime.ready:
+                await asyncio.sleep(0.01)
+        assert runtime.statuses["healthy"].progress == 1
+    finally:
+        runtime.stop()
+        assert await asyncio.wait_for(task, 5) == 0
+asyncio.run(health_profile())

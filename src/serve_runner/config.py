@@ -4,6 +4,7 @@ from pathlib import Path
 import tomllib
 
 from .models import Manager, Service
+from .health import HealthPolicy
 
 
 def load_config(path: str | Path) -> Manager:
@@ -17,12 +18,16 @@ def load_config(path: str | Path) -> Manager:
         if not isinstance(fields, dict) or set(fields) - allowed:
             raise ValueError(f"invalid or unknown configuration fields for {name}")
         fields = dict(fields)
-        for array in ("command", "depends_on"):
+        for array in ("command", "depends_on", "requires_ready"):
             if array in fields:
                 if not isinstance(fields[array], list) or any(not isinstance(x, str) for x in fields[array]):
                     raise ValueError(f"{array} must be an array of strings")
                 fields[array] = tuple(fields[array])
         if "command" not in fields:
             raise ValueError(f"command is required for {name}")
+        if "health" in fields:
+            if not isinstance(fields["health"], dict):
+                raise ValueError("health must be a table")
+            fields["health"] = HealthPolicy(**fields["health"])
         services.append(Service(name, **fields))
     return Manager(services)
