@@ -2,9 +2,11 @@
 
 import asyncio
 from dataclasses import replace
+import time
 from typing import Protocol
 
 from .models import Manager
+from .health import HealthResult, builtin_check
 from .supervisor import Supervisor
 
 
@@ -41,6 +43,8 @@ class CommandWorker:
         if self._task is not None:
             raise WorkerError("worker_single_use")
         descriptors = tuple(listener.socket.fileno() for listener in listeners)
+        if self.service.health.kind == "tcp" and any(isinstance(listener.address, tuple) and listener.address[1] == self.service.health.port for listener in listeners):
+            raise ValueError("a shared listener cannot establish per-worker readiness")
         inherited = tuple(dict.fromkeys(self.service.pass_fds + descriptors))
         reserved = ("LISTEN_PID", "LISTEN_FDS", "LISTEN_FDNAMES", "LISTEN_PIDFDID", "NOTIFY_SOCKET", "WATCHDOG_PID", "WATCHDOG_USEC")
         environment = {key: value for key, value in self.service.env.items() if key not in reserved}
@@ -48,6 +52,17 @@ class CommandWorker:
         service = replace(self.service, pass_fds=inherited, env=environment,
                           unset_env=tuple(dict.fromkeys(self.service.unset_env + reserved)))
         checks = {service.name: self.health_check} if self.health_check is not None else None
+        if service.health.kind == "heartbeat" and self.health_check is None:
+            current_pid, observed_at = None, 0
+            async def fresh_heartbeat(definition, process):
+                nonlocal current_pid, observed_at
+                if current_pid != process.pid:
+                    current_pid, observed_at = process.pid, time.monotonic()
+                result = await builtin_check(definition, process)
+                if result.heartbeat_at is not None and result.heartbeat_at < observed_at:
+                    return HealthResult(True, False, reason="waiting for current worker heartbeat")
+                return result
+            checks = {service.name: fresh_heartbeat}
         self._supervisor = Supervisor(Manager([service]), health_checks=checks)
         self._task = asyncio.create_task(self._supervisor.run())
         try:

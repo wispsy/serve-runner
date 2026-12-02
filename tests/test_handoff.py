@@ -5,6 +5,7 @@ from pathlib import Path
 import socket
 import sys
 import tempfile
+import time
 import unittest
 
 from serve_runner import (AsyncWorker, CommandWorker, HealthPolicy, HealthResult, ListeningSocket,
@@ -172,3 +173,23 @@ else:
         path.write_text('[services.test]\ncommand=["true"]\npass_fds=[true]\n')
         with self.assertRaises(ValueError):
             load_config(path)
+
+    async def test_shared_listener_probe_cannot_claim_worker_readiness(self):
+        listener = ListeningSocket.tcp()
+        self.addCleanup(listener.close)
+        worker = CommandWorker(Service("test", (sys.executable, "-c", "pass"),
+            health=HealthPolicy(kind="tcp", port=listener.address[1])))
+        with self.assertRaisesRegex(ValueError, "shared listener"):
+            await worker.start((listener,))
+        self.assertIsNone(worker._task)
+
+    async def test_old_heartbeat_cannot_warm_a_new_process(self):
+        path = self.path / "heartbeat.json"
+        path.write_text(json.dumps({"timestamp": time.monotonic(), "ready": True}))
+        worker = CommandWorker(Service("test", (sys.executable, "-c", "import time; time.sleep(10)"),
+            health=HealthPolicy(kind="heartbeat", path=str(path), interval=0.01, startup_grace=0.04),
+            timeout_start=0.5, timeout_stop=0.03))
+        self.addAsyncCleanup(worker.stop)
+        with self.assertRaises(WorkerError):
+            await worker.start(())
+        self.assertFalse(worker.ready)
