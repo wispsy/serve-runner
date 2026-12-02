@@ -64,9 +64,15 @@ class Service:
     timeout_start: float = 10.0
     restart_stability: float = 30.0
     backoff_jitter: float = 0.1
+    pass_fds: tuple[int, ...] = ()
+    unset_env: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         _name(self.name)
+        if not isinstance(self.pass_fds, tuple) or len(self.pass_fds) > 128 or any(type(fd) is not int or fd < 0 for fd in self.pass_fds) or len(set(self.pass_fds)) != len(self.pass_fds):
+            raise ValueError("pass_fds must contain at most 128 unique nonnegative descriptors")
+        if not isinstance(self.unset_env, tuple) or len(self.unset_env) > 128 or any(not isinstance(key, str) or not key or "=" in key or "\0" in key for key in self.unset_env):
+            raise ValueError("unset_env must contain at most 128 valid environment names")
         if not isinstance(self.command, tuple) or not self.command or any(
             not isinstance(arg, str) or "\0" in arg for arg in self.command
         ) or not self.command[0]:

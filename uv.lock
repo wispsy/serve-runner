@@ -3,6 +3,21 @@ revision = 5
 requires-python = ">=3.14"
 
 [[package]]
+name = "serve-asgi"
+version = "0.1.0"
+source = { git = "https://github.com/wispsy/serve-asgi?rev=83bc98b5ed35f9933dac20e95097dcd7acbfd486#83bc98b5ed35f9933dac20e95097dcd7acbfd486" }
+
+[[package]]
 name = "serve-runner"
 version = "0.1.0"
 source = { editable = "." }
+
+[package.dev-dependencies]
+qualification = [
+    { name = "serve-asgi" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+qualification = [{ name = "serve-asgi", git = "https://github.com/wispsy/serve-asgi?rev=83bc98b5ed35f9933dac20e95097dcd7acbfd486" }]

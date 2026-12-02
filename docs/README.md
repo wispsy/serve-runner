@@ -1,6 +1,6 @@
 # Service topology
 
-The initial runtime defines immutable service declarations, finite restart/stop budgets, a deterministic dependency graph and subprocess supervision. It uses argument vectors, never shell command strings. Application health and readiness policies are available; worker pools are a later task. No HTTP or messaging package is imported.
+The runtime defines immutable service declarations, finite restart/stop budgets, a deterministic dependency graph and subprocess supervision. It uses argument vectors, never shell command strings. Application health, readiness, worker pools and listener handoff are available through explicit APIs. No HTTP or messaging package is imported.
 
 ```toml
 # serve.toml
@@ -26,7 +26,7 @@ Run `uv run serve-runner validate serve.toml`. Python executable resolution uses
 | exited, failed | starting, stopped |
 | stopped | terminal |
 
-The initial model is single-use. A new run uses a new runtime instance. `running` initially means a process was spawned; liveness/readiness checks arrive in RUN-04. This distinction must remain visible to operators.
+The model is single-use. A new run uses a new runtime instance. `running` initially means a process was spawned; configured health providers separately establish measured liveness/readiness. This distinction remains visible to operators.
 
 See [development and releases](development.md) and the [implementation plan](../IMPLEMENTATION_PLAN.md).
 
@@ -55,10 +55,12 @@ For long-lived async use, own the run task and call `supervisor.stop()` from its
 
 Shutdown cancels restart monitors, then terminates services in reverse dependency order. On POSIX each service starts a new session/process group. SIGTERM goes to the group, followed by SIGKILL after timeout_stop, and the direct child is reaped. Descendants left in the group after a leader exits are also terminated before replacement. Descendants that deliberately detach into another session are outside this guarantee; use systemd/OS isolation for that case. Process reaping and signal delivery depend on OS scheduling; uninterruptible kernel work cannot be given a hard wall-clock bound. On non-POSIX systems only direct-process termination exists and support is not yet qualified. Windows is not advertised.
 
-The initial runtime has no daemon/control socket, status command, jobs database, scheduling, worker pools, resource isolation or network protocol implementation. Later tasks own those capabilities. This profile is for development qualification; production deployment has separate evidence gates.
+The runtime has no daemon/control socket, status command, jobs database, scheduling, resource isolation or HTTP protocol implementation. Later tasks own those capabilities. This profile is for development qualification; production deployment has separate evidence gates.
 
 [Initial developer qualification](qualification-v0.1.md) records the foundation release-review scope and reproduction commands.
 
 [Health and recovery](health.md) defines measured liveness/readiness, worker heartbeats, readiness prerequisites and stable-window restart budgets.
 
 [Private local IPC](ipc.md) provides authenticated bounded pub/sub and a structural gateway transport seam.
+
+[Worker pools and listener handoff](workers.md) covers async/ASGI/command workers, bounded scaling/replacement and optional systemd integration.
