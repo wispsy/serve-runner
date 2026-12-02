@@ -101,6 +101,12 @@ class SchedulingTests(unittest.TestCase):
         scheduler.remove('daily')
         self.assertFalse(scheduler.tick().submitted)
 
+    def test_zero_epoch_interval_includes_its_first_occurrence(self):
+        self.now = 0
+        self.scheduler.register(Schedule('epoch', 'example', b'', 0, interval_seconds=60))
+        self.assertEqual([job.available_at for job in self.scheduler.tick().submitted], [0])
+        self.assertFalse(self.scheduler.tick().submitted)
+
     def test_daily_dst_gap_and_fold_are_explicit(self):
         spring = Schedule('spring', 'example', b'', start_at=stamp('2026-03-07T00:00:00'),
                           hour=2, minute=30, timezone='America/Los_Angeles')
