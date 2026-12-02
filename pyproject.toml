@@ -24,4 +24,4 @@ Issues = "https://github.com/wispsy/serve-runner/issues"
 Documentation = "https://github.com/wispsy/serve-runner/tree/main/docs"
 
 [tool.uv.build-backend]
-source-include = ["tests/**", "docs/**", "scripts/**", "IMPLEMENTATION_PLAN.md"]
+source-include = ["tests/**", "docs/**", "scripts/**", "IMPLEMENTATION_PLAN.md", "CHANGELOG.md"]
