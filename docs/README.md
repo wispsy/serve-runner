@@ -64,3 +64,5 @@ The runtime has no daemon/control socket, status command, jobs database, schedul
 [Private local IPC](ipc.md) provides authenticated bounded pub/sub and a structural gateway transport seam.
 
 [Worker pools and listener handoff](workers.md) covers async/ASGI/command workers, bounded scaling/replacement and optional systemd integration.
+
+[Pretty Notebook staging topology](prettynb-staging.md) composes pinned installed workers, local IPC, ingress and complete stopped-state recovery.
