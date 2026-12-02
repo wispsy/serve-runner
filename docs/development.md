@@ -10,7 +10,7 @@ uv build
 uv run --locked python scripts/check_distributions.py
 ```
 
-Run affected tests after behavior changes. Linux/macOS CI runs the relevant suite and both installed artifact smokes. Distribution checks verify name/version/Python/license/dependency metadata, source contents, console entry points and isolated API execution. Installed verification runs outside the checkout with isolated import paths. Expensive conformance/fuzz/load/soak profiles arrive through the roadmap's qualification tasks.
+Run affected tests after behavior changes. Linux/macOS CI runs the relevant suite and both installed artifact smokes. Distribution checks verify name/version/Python/license/dependency metadata, source contents, console entry points and isolated API execution. Installed verification runs outside the checkout with isolated import paths. Resource/crash and application topology workflows retain their own evidence; the optional [workflow qualification](jobs.md) uses a separate development group and retains its receipt in CI.
 
 ## Release procedure
 

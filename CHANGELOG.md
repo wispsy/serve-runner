@@ -1,5 +1,11 @@
 # Release notes
 
+## Durable jobs — unreleased
+
+- Replaceable persistent queue and private SQLite WAL implementation with atomic claims, lease fencing, retries, cancellation and bounded opaque checkpoints.
+- Submission idempotency, explicit terminal retention, consistent backup/reopen and crash-window qualification.
+- Single-attempt execution and injected optional Function Sequence composition preserving caller-owned workflow recovery policy.
+
 ## Resource and crash qualification — unreleased
 
 - Opt-in child process descriptor/CPU/file/address-space ceilings with inherited-limit protection and redacted setup failures.

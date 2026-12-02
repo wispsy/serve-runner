@@ -31,3 +31,4 @@ serve-asgi = { git = "https://github.com/wispsy/serve-asgi", rev = "83bc98b5ed35
 
 [dependency-groups]
 qualification = ["serve-asgi"]
+workflow-qualification = ["function-sequence==0.2.0"]

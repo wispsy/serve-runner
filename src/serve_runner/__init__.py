@@ -10,10 +10,15 @@ from .pool import PoolLimits, WorkerPool
 from .systemd import SystemdNotifier
 from .workers import ASGIWorker, AsyncWorker, CommandWorker, Worker, WorkerError
 from .resources import ResourcePolicy, ResourceSnapshot, resource_capabilities, resource_snapshot
+from .jobs import (IdempotencyConflict, Job, JobCancelled, JobLease, JobLimits, JobQueue,
+                   JobState, LeaseLost, QueueError, QueueFull, SQLiteJobQueue)
+from .job_execution import FunctionSequenceHandler, JobContext, JobHandler, execute_job
 
 __all__ = ["HealthCheck", "HealthPolicy", "HealthResult", "ReadinessError", "IPCClient", "IPCDelivery", "IPCError", "IPCLimits", "IPCMessage", "IPCServer", "Manager", "RestartPolicy", "Service", "ServiceState", "ServiceStatus", "Supervisor", "load_config", "transition"]
 __all__ += ["ASGIWorker", "AsyncWorker", "CommandWorker", "ListeningSocket", "PoolLimits", "SystemdNotifier", "Worker", "WorkerError", "WorkerPool", "listeners_from_systemd"]
 __all__ += ["ResourcePolicy", "ResourceSnapshot", "resource_capabilities", "resource_snapshot"]
+__all__ += ["IdempotencyConflict", "Job", "JobCancelled", "JobLease", "JobLimits", "JobQueue", "JobState",
+            "LeaseLost", "QueueError", "QueueFull", "SQLiteJobQueue", "FunctionSequenceHandler", "JobContext", "JobHandler", "execute_job"]
 
 
 def main() -> None:
