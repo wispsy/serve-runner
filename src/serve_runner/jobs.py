@@ -170,7 +170,10 @@ class SQLiteJobQueue:
         if os.name != "posix":
             raise NotImplementedError("job storage is qualified on Linux and macOS")
         self.path = _private_path(path, create=True)
-        self._db = sqlite3.connect(self.path, timeout=self.limits.timeout_database, autocommit=True)
+        try:
+            self._db = sqlite3.connect(self.path, timeout=self.limits.timeout_database, autocommit=True)
+        except sqlite3.Error:
+            raise QueueError("queue_database_unavailable") from None
         self._db.row_factory = sqlite3.Row
         try:
             with self._transaction():
@@ -186,8 +189,10 @@ class SQLiteJobQueue:
             if self._db.execute("PRAGMA journal_mode=WAL").fetchone()[0].lower() != "wal":
                 raise QueueError("queue_requires_wal")
             self._db.execute("PRAGMA synchronous=FULL")
-        except BaseException:
+        except BaseException as exc:
             self._db.close()
+            if isinstance(exc, sqlite3.Error):
+                raise QueueError("queue_database_unavailable") from None
             raise
 
     @contextmanager

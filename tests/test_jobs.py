@@ -229,6 +229,11 @@ class JobTests(QueueFixture, unittest.TestCase):
         with closing(sqlite3.connect(other)) as database:
             self.assertEqual(database.execute("SELECT name FROM sqlite_master").fetchone()[0], "application")
 
+    def test_connection_failure_is_redacted(self):
+        with patch("serve_runner.jobs.sqlite3.connect", side_effect=sqlite3.OperationalError("private driver details")):
+            with self.assertRaisesRegex(QueueError, "^queue_database_unavailable$"):
+                SQLiteJobQueue(self.path)
+
     def test_invalid_metadata_data_and_limits(self):
         for fields in ({"max_jobs": True}, {"max_payload_bytes": 0}, {"timeout_database": float("nan")},
                        {"max_lease_seconds": 10**1000}, {"max_checkpoint_bytes": 2**31}):
