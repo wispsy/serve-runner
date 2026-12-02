@@ -1,5 +1,10 @@
 # Release notes
 
+## Deployment controls — unreleased
+
+- Authenticated bounded local status/inspect/scale/reload/logs/stop with protected runtime directories and secret-file references.
+- Reviewable systemd/nginx profiles, doctor checks and CLI pool/socket-activation composition with signal and path cleanup.
+
 ## Scheduled workers — unreleased
 
 - Transactional schedule cursors and durable materialization with explicit UTC/DST, missed-run and overlap policies.

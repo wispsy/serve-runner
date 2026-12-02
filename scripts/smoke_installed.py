@@ -87,3 +87,8 @@ with tempfile.TemporaryDirectory() as root:
         scheduler.register(Schedule("installed", "example", b"", 100, interval_seconds=60))
         assert len(scheduler.tick().submitted) == 1
         assert not scheduler.tick().submitted
+
+from serve_runner import generate_nginx
+assert "proxy_http_version 1.1" in generate_nginx()
+result = subprocess.run([sys.executable, "-I", "-m", "serve_runner", "generate", "nginx"], capture_output=True)
+assert result.returncode == 0 and b"X-Forwarded-For $remote_addr" in result.stdout

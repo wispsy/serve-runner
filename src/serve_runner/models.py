@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
+from pathlib import Path
 from .health import HealthPolicy
 from .resources import ResourcePolicy
 
@@ -68,6 +69,7 @@ class Service:
     pass_fds: tuple[int, ...] = ()
     unset_env: tuple[str, ...] = ()
     resources: ResourcePolicy | None = None
+    env_files: Mapping[str, str] = field(default_factory=dict, repr=False)
 
     def __post_init__(self) -> None:
         _name(self.name)
@@ -104,6 +106,12 @@ class Service:
         ):
             raise ValueError("env must map valid environment names to strings")
         object.__setattr__(self, "env", MappingProxyType(dict(self.env)))
+        if not isinstance(self.env_files, Mapping) or len(self.env_files) > 128 or any(
+            not isinstance(k, str) or not k or '=' in k or '\0' in k or k in self.env
+            or not isinstance(v, str) or not Path(v).is_absolute() or '\0' in v
+            for k,v in self.env_files.items()):
+            raise ValueError("env_files must map unique environment names to absolute file references")
+        object.__setattr__(self, "env_files", MappingProxyType(dict(self.env_files)))
         if self.health is not None and not isinstance(self.health, HealthPolicy):
             raise ValueError("health must be a HealthPolicy")
         if not isinstance(self.requires_ready, tuple) or any(not isinstance(x, str) for x in self.requires_ready) or len(set(self.requires_ready)) != len(self.requires_ready) or not set(self.requires_ready) <= set(self.depends_on):
