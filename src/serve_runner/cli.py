@@ -2,7 +2,7 @@ import argparse
 from importlib.metadata import version
 
 from .config import load_config
-from .supervisor import Supervisor
+from .supervisor import ReadinessError, Supervisor
 
 
 def main() -> None:
@@ -23,5 +23,9 @@ def main() -> None:
     else:
         try:
             raise SystemExit(Supervisor(manager).run_sync())
+        except ReadinessError as exc:
+            parser.exit(1, f"Service readiness failed: {exc}\n")
+        except ValueError as exc:
+            parser.error(str(exc))
         except OSError as exc:
             parser.exit(1, f"Unable to start service: {type(exc).__name__}\n")

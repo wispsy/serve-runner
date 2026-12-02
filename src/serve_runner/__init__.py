@@ -2,9 +2,10 @@
 
 from .config import load_config
 from .models import Manager, RestartPolicy, Service, ServiceState, transition
-from .supervisor import ServiceStatus, Supervisor
+from .supervisor import ReadinessError, ServiceStatus, Supervisor
+from .health import HealthCheck, HealthPolicy, HealthResult
 
-__all__ = ["Manager", "RestartPolicy", "Service", "ServiceState", "ServiceStatus", "Supervisor", "load_config", "transition"]
+__all__ = ["HealthCheck", "HealthPolicy", "HealthResult", "ReadinessError", "Manager", "RestartPolicy", "Service", "ServiceState", "ServiceStatus", "Supervisor", "load_config", "transition"]
 
 
 def main() -> None:

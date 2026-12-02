@@ -4,9 +4,12 @@ import asyncio
 from dataclasses import dataclass, replace
 import os
 import signal
+import random
+import time
 from types import MappingProxyType
 
 from .models import Manager, RestartPolicy, Service, ServiceState, transition
+from .health import HealthResult, builtin_check
 
 
 @dataclass(frozen=True, slots=True)
@@ -16,12 +19,21 @@ class ServiceStatus:
     returncode: int | None = None
     restarts: int = 0
     failure_reason: str | None = None
+    alive: bool = False
+    live: bool | None = None
+    ready: bool | None = None
+    progress: int | None = None
+    restart_budget_used: int = 0
+
+
+class ReadinessError(RuntimeError):
+    """A declared application-readiness prerequisite could not be satisfied."""
 
 
 class Supervisor:
     """One run of a validated topology, with inherited output and no shell."""
 
-    def __init__(self, manager: Manager) -> None:
+    def __init__(self, manager: Manager, *, health_checks=None, clock=time.monotonic, random_source=random.random) -> None:
         self.manager = manager
         self.started = asyncio.Event()
         self._stop = asyncio.Event()
@@ -30,6 +42,13 @@ class Supervisor:
         self._monitors: dict[str, asyncio.Task] = {}
         self._used = False
         self._failed = False
+        self._checks = dict(health_checks or {})
+        self._clock, self._random = clock, random_source
+        self._ready = {name: asyncio.Event() for name in manager.services}
+        self._budget = {name: 0 for name in manager.services}
+        for service in manager.services.values():
+            if service.health is not None and service.health.kind == "custom" and service.name not in self._checks:
+                raise ValueError(f"custom health check required for {service.name}")
 
     @property
     def statuses(self):
@@ -47,8 +66,13 @@ class Supervisor:
         status = self._statuses[name]
         self._statuses[name] = replace(status, state=transition(status.state, target), **changes)
 
+    @property
+    def ready(self):
+        return all(s.ready is True for s in self._statuses.values())
+
     async def _spawn(self, service: Service) -> asyncio.subprocess.Process:
         self._state(service.name, ServiceState.STARTING, failure_reason=None)
+        self._ready[service.name].clear()
         creation = asyncio.create_task(asyncio.create_subprocess_exec(
             *service.command, cwd=service.cwd, env=os.environ | dict(service.env),
             stdin=asyncio.subprocess.DEVNULL, start_new_session=os.name == "posix",
@@ -60,10 +84,10 @@ class Supervisor:
                 # Retain ownership even when cancellation races process creation.
                 process = await creation
                 self._processes[service.name] = process
-                self._state(service.name, ServiceState.RUNNING, pid=process.pid, returncode=None)
+                self._state(service.name, ServiceState.RUNNING, pid=process.pid, returncode=None, alive=True, live=None, ready=False if service.health else None, progress=None)
                 raise
             self._processes[service.name] = process
-            self._state(service.name, ServiceState.RUNNING, pid=process.pid, returncode=None)
+            self._state(service.name, ServiceState.RUNNING, pid=process.pid, returncode=None, alive=True, live=None, ready=False if service.health else None, progress=None)
             return process
         except BaseException as exc:
             if self._statuses[service.name].state == ServiceState.STARTING:
@@ -109,30 +133,107 @@ class Supervisor:
                     pass
             await process.wait()
 
+    async def _health(self, service, process):
+        policy = service.health
+        started = self._clock()
+        ever_ready, healthy_since, failures = False, None, 0
+        check = self._checks.get(service.name, builtin_check)
+        while True:
+            try:
+                async with asyncio.timeout(policy.timeout):
+                    result = await check(service, process)
+                if not isinstance(result, HealthResult):
+                    raise TypeError("probe must return HealthResult")
+            except TimeoutError:
+                result = HealthResult(False, False, reason="probe timed out")
+            except Exception as exc:
+                result = HealthResult(False, False, reason="probe raised " + type(exc).__name__)
+            now = self._clock()
+            if result.heartbeat_at is not None and (now - result.heartbeat_at > policy.heartbeat_timeout or result.heartbeat_at > now + 0.1):
+                result = HealthResult(False, False, result.progress, result.heartbeat_at, "heartbeat expired or invalid")
+            ready = result.ready and all(self._statuses[name].ready is True for name in service.requires_ready)
+            self._statuses[service.name] = replace(self._statuses[service.name], live=result.live, ready=ready, progress=result.progress, failure_reason=result.reason)
+            if ready:
+                self._ready[service.name].set()
+                ever_ready = True
+            else:
+                self._ready[service.name].clear()
+            if ready and result.live:
+                healthy_since = now if healthy_since is None else healthy_since
+                if service.restart_stability > 0 and now - healthy_since >= service.restart_stability:
+                    self._budget[service.name] = 0
+                    self._statuses[service.name] = replace(self._statuses[service.name], restart_budget_used=0)
+            else:
+                healthy_since = None
+            failures = 0 if result.live else failures + 1
+            if now - started >= policy.startup_grace:
+                if not ever_ready:
+                    return result.reason or "startup readiness deadline exceeded"
+                if failures >= policy.failure_threshold:
+                    return result.reason or "liveness check failed"
+            await asyncio.sleep(policy.interval)
+
+    async def _wait_ready(self, service):
+        try:
+            async with asyncio.timeout(service.timeout_start):
+                for name in service.requires_ready:
+                    while self._statuses[name].ready is not True:
+                        gate = asyncio.create_task(self._ready[name].wait())
+                        stopped = asyncio.create_task(self._stop.wait())
+                        try:
+                            done, _ = await asyncio.wait((gate, stopped), return_when=asyncio.FIRST_COMPLETED)
+                            if stopped in done:
+                                raise ReadinessError(f"dependency {name} failed before readiness")
+                        finally:
+                            gate.cancel()
+                            stopped.cancel()
+                            await asyncio.gather(gate, stopped, return_exceptions=True)
+        except TimeoutError as exc:
+            raise ReadinessError(f"readiness prerequisites timed out for {service.name}") from exc
+
+    def _restart_delay(self, service, delay):
+        return min(service.backoff_max, delay * (1 + service.backoff_jitter * (2 * self._random() - 1)))
+
     async def _watch(self, service: Service, process: asyncio.subprocess.Process) -> None:
         delay = service.backoff_initial
         while True:
-            returncode = await process.wait()
-            self._state(service.name, ServiceState.EXITED if returncode == 0 else ServiceState.FAILED, returncode=returncode)
-            # A leader may exit while descendants remain in its process group.
+            exit_wait = asyncio.create_task(process.wait())
+            health = asyncio.create_task(self._health(service, process)) if service.health else None
+            reason = None
+            try:
+                if health is not None:
+                    done, _ = await asyncio.wait((exit_wait, health), return_when=asyncio.FIRST_COMPLETED)
+                    if health in done and exit_wait not in done:
+                        reason = health.result()
+                        await self._terminate(service, process)
+                returncode = await exit_wait
+            finally:
+                exit_wait.cancel()
+                if health is not None:
+                    health.cancel()
+                await asyncio.gather(*(t for t in (exit_wait, health) if t is not None), return_exceptions=True)
+            failed = returncode != 0 or reason is not None
+            self._ready[service.name].clear()
+            self._state(service.name, ServiceState.FAILED if failed else ServiceState.EXITED, returncode=returncode, alive=False, live=False, ready=False, failure_reason=reason)
             await self._terminate(service, process)
             if self._stop.is_set():
                 return
-            retry = service.restart == RestartPolicy.ALWAYS or service.restart == RestartPolicy.ON_FAILURE and returncode != 0
+            retry = service.restart == RestartPolicy.ALWAYS or service.restart == RestartPolicy.ON_FAILURE and failed
             status = self._statuses[service.name]
-            if not retry or status.restarts >= service.max_restarts:
-                if returncode != 0 or retry:
-                    reason = "restart budget exhausted" if retry else "service exited with a nonzero status"
-                    self._statuses[service.name] = replace(status, failure_reason=reason)
+            if not retry or self._budget[service.name] >= service.max_restarts:
+                if failed or retry:
+                    failure = "restart budget exhausted" if retry else "service exited with a failure"
+                    self._statuses[service.name] = replace(status, failure_reason=failure + (": " + reason if reason else ""))
                     self._failed = True
                     self._stop.set()
                 return
             try:
-                await asyncio.wait_for(self._stop.wait(), delay)
+                await asyncio.wait_for(self._stop.wait(), self._restart_delay(service, delay))
                 return
             except TimeoutError:
                 pass
-            self._statuses[service.name] = replace(status, restarts=status.restarts + 1)
+            self._budget[service.name] += 1
+            self._statuses[service.name] = replace(status, restarts=status.restarts + 1, restart_budget_used=self._budget[service.name])
             process = await self._spawn(service)
             delay = min(service.backoff_max, delay * 2)
 
@@ -147,6 +248,7 @@ class Supervisor:
             for service in self.manager.start_order:
                 if self._stop.is_set():
                     break
+                await self._wait_ready(service)
                 process = await self._spawn(service)
                 self._monitors[service.name] = asyncio.create_task(self._watch(service, process))
             if not self._stop.is_set():
@@ -176,7 +278,8 @@ class Supervisor:
                 if process is not None:
                     await self._terminate(service, process)
                 if active:
-                    self._state(service.name, ServiceState.STOPPED, returncode=process.returncode if process is not None else None)
+                    self._ready[service.name].clear()
+                    self._state(service.name, ServiceState.STOPPED, returncode=process.returncode if process is not None else None, alive=False, live=False, ready=False)
                 elif status.state == ServiceState.PENDING:
                     self._state(service.name, ServiceState.STOPPED)
 

@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
+from .health import HealthPolicy
 
 
 class RestartPolicy(StrEnum):
@@ -58,6 +59,11 @@ class Service:
     timeout_stop: float = 5.0
     cwd: str | None = None
     env: Mapping[str, str] = field(default_factory=dict, repr=False)
+    health: HealthPolicy | None = None
+    requires_ready: tuple[str, ...] = ()
+    timeout_start: float = 10.0
+    restart_stability: float = 30.0
+    backoff_jitter: float = 0.1
 
     def __post_init__(self) -> None:
         _name(self.name)
@@ -65,7 +71,7 @@ class Service:
             not isinstance(arg, str) or "\0" in arg for arg in self.command
         ) or not self.command[0]:
             raise ValueError("command must be a nonempty tuple of arguments without NUL bytes")
-        if not isinstance(self.depends_on, tuple) or len(set(self.depends_on)) != len(self.depends_on):
+        if not isinstance(self.depends_on, tuple) or any(not isinstance(x, str) for x in self.depends_on) or len(set(self.depends_on)) != len(self.depends_on):
             raise ValueError("depends_on must be a tuple of unique service names")
         for dependency in self.depends_on:
             _name(dependency)
@@ -88,6 +94,16 @@ class Service:
         ):
             raise ValueError("env must map valid environment names to strings")
         object.__setattr__(self, "env", MappingProxyType(dict(self.env)))
+        if self.health is not None and not isinstance(self.health, HealthPolicy):
+            raise ValueError("health must be a HealthPolicy")
+        if not isinstance(self.requires_ready, tuple) or any(not isinstance(x, str) for x in self.requires_ready) or len(set(self.requires_ready)) != len(self.requires_ready) or not set(self.requires_ready) <= set(self.depends_on):
+            raise ValueError("requires_ready must be a unique tuple drawn from depends_on")
+        if type(self.timeout_start) not in (int, float) or not math.isfinite(self.timeout_start) or self.timeout_start <= 0:
+            raise ValueError("timeout_start must be finite and positive")
+        if type(self.restart_stability) not in (int, float) or not math.isfinite(self.restart_stability) or self.restart_stability < 0:
+            raise ValueError("restart_stability must be finite and nonnegative")
+        if type(self.backoff_jitter) not in (int, float) or not math.isfinite(self.backoff_jitter) or not 0 <= self.backoff_jitter <= 1:
+            raise ValueError("backoff_jitter must be between zero and one")
 
 
 class Manager:
@@ -119,5 +135,8 @@ class Manager:
 
         for service in services:
             visit(service.name)
+            for name in service.requires_ready:
+                if definitions[name].health is None:
+                    raise ValueError(f"readiness dependency {name} requires a configured health check")
         self.services = MappingProxyType(definitions)
         self.start_order = tuple(ordered)
