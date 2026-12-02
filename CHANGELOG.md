@@ -1,5 +1,10 @@
 # Release notes
 
+## Application topology — unreleased
+
+- Pinned installed Pretty Notebook profile across four supervised workers and private nginx/local IPC.
+- Actual shared-state/conflict checks, rolling traffic, restart, complete stopped-state backup/restore and prior-stack rollback on Linux/macOS.
+
 ## Worker pools — unreleased
 
 - Parent-owned TCP/Unix/activated listeners with explicit descriptor inheritance and cleanup.

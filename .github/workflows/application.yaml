@@ -1,0 +1,74 @@
+name: Pretty Notebook topology qualification
+
+on:
+  pull_request:
+    paths:
+      - src/serve_runner/**
+      - scripts/qualify_prettynb.py
+      - .github/workflows/application.yaml
+  push:
+    branches: [main]
+    paths:
+      - src/serve_runner/**
+      - scripts/qualify_prettynb.py
+      - .github/workflows/application.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: application-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application:
+    name: Topology (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: wispsy/serve-asgi
+          ref: 090869b2b43a1339f7a7dc4f48cafa36a6413e1b
+          path: .qualification/asgi
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: wispsy/serve-gateway
+          ref: 0b510dc0d131990c782525bb4a01eac3996ad532
+          path: .qualification/gateway
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: wispsy/prettynb
+          ref: 1661b61229f4347e4aee3f62bedcf12c80443654
+          path: .qualification/prettynb
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.14"
+      - name: Prepare pinned installed application topology
+        run: |
+          python -m pip install uv==0.13.9
+          uv build --wheel --out-dir "$RUNNER_TEMP/paired"
+          uv build .qualification/asgi --wheel --out-dir "$RUNNER_TEMP/paired"
+          uv build .qualification/gateway --wheel --out-dir "$RUNNER_TEMP/paired"
+          python .qualification/asgi/scripts/prepare_prettynb.py --source .qualification/prettynb --directory "$RUNNER_TEMP/prettynb-profile" --serving-wheel "$RUNNER_TEMP/paired/serve_asgi-0.1.0-py3-none-any.whl" --extra-wheel "$RUNNER_TEMP/paired/serve_gateway-0.1.0-py3-none-any.whl" --extra-wheel "$RUNNER_TEMP/paired/serve_runner-0.1.0-py3-none-any.whl"
+          python .qualification/asgi/scripts/build_ingress.py "$RUNNER_TEMP/qualification-ingress"
+      - name: Verify ingress, workers, shared state and recovery
+        run: '"$RUNNER_TEMP/prettynb-profile/candidate/bin/python" scripts/qualify_prettynb.py --manifest "$RUNNER_TEMP/prettynb-profile/manifest.json" --asgi-source .qualification/asgi --gateway-source .qualification/gateway --nginx "$RUNNER_TEMP/qualification-ingress/nginx-1.30.8/objs/nginx" --output reports/prettynb.json'
+      - name: Retain sanitized topology evidence
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: prettynb-topology-${{ matrix.os }}
+          path: reports/prettynb.json
+          if-no-files-found: error
