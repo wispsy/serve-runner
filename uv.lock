@@ -3,6 +3,15 @@ revision = 5
 requires-python = ">=3.14"
 
 [[package]]
+name = "function-sequence"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c8/b4/c058d4efef4b0e3fa519c718d0bc47b132bcfea4260581f7391a29b67deb/function_sequence-0.2.0.tar.gz", hash = "sha256:61316b8729bd168ffa94ee6f67f957fd733346a2c4623bea0fe4c332fb37c5c4", size = 60538, upload-time = "2026-11-30T23:57:30.7Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/78/43/d012af36aa3628aaf1cd637499f6191fc2790d10b66cda850ac4d6a38cda/function_sequence-0.2.0-py3-none-any.whl", hash = "sha256:088a8815647ece17535164b4b624d207fd570353530538486bc5aeb412a05ddc", size = 36884, upload-time = "2026-11-30T23:57:29.743Z" },
+]
+
+[[package]]
 name = "serve-asgi"
 version = "0.1.0"
 source = { git = "https://github.com/wispsy/serve-asgi?rev=83bc98b5ed35f9933dac20e95097dcd7acbfd486#83bc98b5ed35f9933dac20e95097dcd7acbfd486" }
@@ -16,8 +25,12 @@ source = { editable = "." }
 qualification = [
     { name = "serve-asgi" },
 ]
+workflow-qualification = [
+    { name = "function-sequence" },
+]
 
 [package.metadata]
 
 [package.metadata.requires-dev]
 qualification = [{ name = "serve-asgi", git = "https://github.com/wispsy/serve-asgi?rev=83bc98b5ed35f9933dac20e95097dcd7acbfd486" }]
+workflow-qualification = [{ name = "function-sequence", specifier = "==0.2.0" }]

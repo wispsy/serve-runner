@@ -6,6 +6,8 @@ Python >=3.14. Linux and macOS are the initial qualification targets. No externa
 
 See [getting started and supported behavior](docs/README.md), the [coordinated implementation plan](IMPLEMENTATION_PLAN.md), and [Project 32](https://github.com/orgs/wispsy/projects/32).
 
+[Durable jobs](docs/jobs.md) provides a replaceable queue with transactional SQLite leases, explicit at-least-once recovery and optional Function Sequence composition.
+
 ```sh
 uv sync --locked
 uv run serve-runner --help
