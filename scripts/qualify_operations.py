@@ -27,7 +27,7 @@ def qualify(nginx, systemd):
         if systemd:
             subprocess.run([systemd, 'verify', '--man=no', *units], check=True, capture_output=True)
         path = root / 'nginx.conf'
-        path.write_text(f'error_log stderr;\npid {root / "nginx.pid"};\nevents {{}}\nhttp {{\n' + generate_nginx() + '}\n')
+        path.write_text(f'daemon off;\nmaster_process off;\nerror_log stderr;\npid {root / "nginx.pid"};\nevents {{}}\nhttp {{\naccess_log off;\nclient_body_temp_path {root / "body"};\nproxy_temp_path {root / "proxy"};\n' + generate_nginx() + '}\n')
         subprocess.run([str(Path(nginx).absolute()), '-t', '-p', str(root) + '/', '-c', str(path)], check=True, capture_output=True)
         return {'systemd': 'pass' if systemd else 'not_available_on_this_platform',
                 'systemd_profiles': ['simple', 'notify'], 'nginx_syntax': 'pass',
@@ -43,9 +43,18 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if not args.systemd and not args.skip_systemd:
         parser.error('systemd-analyze is required for the Linux qualification')
-    result = qualify(args.nginx, args.systemd)
+    failed = False
+    try:
+        result = qualify(args.nginx, args.systemd)
+    except subprocess.CalledProcessError as exc:
+        failed = True
+        result = {'status': 'fail', 'check': Path(exc.cmd[0]).name,
+                  'diagnostic': (exc.stderr or exc.stdout or b'').decode(errors='replace')[:4096],
+                  'services_started': False}
     raw = json.dumps(result, indent=2) + '\n'
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(raw)
     print(raw, end='')
+    if failed:
+        raise SystemExit(1)
