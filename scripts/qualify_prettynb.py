@@ -124,6 +124,8 @@ async def qualify(manifest, asgi_source, gateway_source, nginx):
                 await make_pool(size=2).start()
                 remember()
                 await asyncio.to_thread(verify, site, authenticated)
+                inbox = await call("GET", "/api/forms/contact/submissions", headers=authenticated)
+                assert inbox.status == 200 and inbox.json()[0]["payload"]["email_message"] == "Retained inbox"
                 await every_worker(f"topology-{winner}", target=2)
                 await pool.close()
                 await broker.close()
