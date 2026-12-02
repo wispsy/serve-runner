@@ -1,0 +1,1210 @@
+{
+  "ASGIWorker": {
+    "async": false,
+    "bases": [
+      "serve_runner.workers.AsyncWorker"
+    ],
+    "members": {
+      "ready": {
+        "property": "(self)",
+        "writable": false
+      },
+      "start": {
+        "async": true,
+        "signature": "(self, listeners)"
+      },
+      "stop": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "wait": {
+        "async": true,
+        "signature": "(self)"
+      }
+    },
+    "signature": "(server_factory, *, timeout_stop=5.0)"
+  },
+  "AsyncWorker": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "ready": {
+        "property": "(self)",
+        "writable": false
+      },
+      "start": {
+        "async": true,
+        "signature": "(self, listeners)"
+      },
+      "stop": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "wait": {
+        "async": true,
+        "signature": "(self)"
+      }
+    },
+    "signature": "(workload, *, timeout_stop=5.0)"
+  },
+  "CommandWorker": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "ready": {
+        "property": "(self)",
+        "writable": false
+      },
+      "start": {
+        "async": true,
+        "signature": "(self, listeners)"
+      },
+      "stop": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "wait": {
+        "async": true,
+        "signature": "(self)"
+      }
+    },
+    "signature": "(service, *, health_check=None)"
+  },
+  "ControlClient": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "request": {
+        "async": true,
+        "signature": "(self, operation, **arguments)"
+      }
+    },
+    "signature": "(config: serve_runner.operations.RuntimeConfig)"
+  },
+  "ControlError": {
+    "async": false,
+    "bases": [
+      "builtins.ConnectionError"
+    ],
+    "members": {},
+    "signature": null
+  },
+  "ControlServer": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "close": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "start": {
+        "async": true,
+        "signature": "(self)"
+      }
+    },
+    "signature": "(target, config: serve_runner.operations.RuntimeConfig)"
+  },
+  "DeploymentProfile": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "manager",
+      "runtime",
+      "pool"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(manager: serve_runner.models.Manager, runtime: serve_runner.operations.RuntimeConfig = <factory>, pool: serve_runner.operations.PoolConfig | None = None) -> None"
+  },
+  "FunctionSequenceHandler": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "__call__": {
+        "async": true,
+        "signature": "(self, context)"
+      }
+    },
+    "signature": "(execute, *, prepare, encode)"
+  },
+  "HealthCheck": {
+    "async": false,
+    "bases": [
+      "typing.Protocol"
+    ],
+    "members": {
+      "__call__": {
+        "async": true,
+        "signature": "(self, service, process: asyncio.subprocess.Process) -> serve_runner.health.HealthResult"
+      }
+    },
+    "signature": "(*args, **kwargs)"
+  },
+  "HealthPolicy": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "kind",
+      "interval",
+      "timeout",
+      "startup_grace",
+      "heartbeat_timeout",
+      "failure_threshold",
+      "host",
+      "port",
+      "path"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(kind: str = 'custom', interval: float = 0.25, timeout: float = 0.5, startup_grace: float = 5.0, heartbeat_timeout: float = 10.0, failure_threshold: int = 1, host: str = '127.0.0.1', port: int | None = None, path: str | None = None) -> None"
+  },
+  "HealthResult": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "live",
+      "ready",
+      "progress",
+      "heartbeat_at",
+      "reason"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(live: bool, ready: bool, progress: int | None = None, heartbeat_at: float | None = None, reason: str | None = None) -> None"
+  },
+  "IPCClient": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "__aenter__": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "__aexit__": {
+        "async": true,
+        "signature": "(self, *exc)"
+      },
+      "close": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "connect": {
+        "async": true,
+        "signature": "(path, peer, token, *, limits=None)"
+      },
+      "ping": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "publish": {
+        "async": true,
+        "signature": "(self, channel, payload)"
+      },
+      "receive": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "send": {
+        "async": true,
+        "signature": "(self, message)"
+      },
+      "subscribe": {
+        "async": true,
+        "signature": "(self, channel)"
+      },
+      "unsubscribe": {
+        "async": true,
+        "signature": "(self, channel)"
+      }
+    },
+    "signature": "(reader, writer, peer, limits)"
+  },
+  "IPCDelivery": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "accepted",
+      "rejected"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(accepted: int, rejected: int) -> None"
+  },
+  "IPCError": {
+    "async": false,
+    "bases": [
+      "builtins.ConnectionError"
+    ],
+    "members": {},
+    "signature": null
+  },
+  "IPCLimits": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "max_frame_bytes",
+      "max_message_bytes",
+      "max_connections",
+      "max_channels",
+      "max_subscriptions",
+      "max_queue",
+      "max_pending",
+      "timeout_handshake",
+      "timeout_io",
+      "timeout_idle"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(max_frame_bytes: int = 131072, max_message_bytes: int = 65536, max_connections: int = 128, max_channels: int = 128, max_subscriptions: int = 1024, max_queue: int = 16, max_pending: int = 16, timeout_handshake: float = 2.0, timeout_io: float = 5.0, timeout_idle: float = 300.0) -> None"
+  },
+  "IPCMessage": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "channel",
+      "payload",
+      "peer_id",
+      "id"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(channel: str, payload: bytes, peer_id: str, id: str) -> None"
+  },
+  "IPCServer": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "__aenter__": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "__aexit__": {
+        "async": true,
+        "signature": "(self, *exc)"
+      },
+      "close": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "start": {
+        "async": true,
+        "signature": "(self)"
+      }
+    },
+    "signature": "(path, credentials, *, limits=None, authorize=None)"
+  },
+  "IdempotencyConflict": {
+    "async": false,
+    "bases": [
+      "serve_runner.jobs.QueueError"
+    ],
+    "members": {},
+    "signature": null
+  },
+  "Job": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "id",
+      "kind",
+      "payload",
+      "state",
+      "attempts",
+      "max_attempts",
+      "available_at",
+      "created_at",
+      "updated_at",
+      "retry_delay",
+      "idempotency_key",
+      "checkpoint",
+      "result",
+      "cancel_requested",
+      "error_code"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(id: str, kind: str, payload: bytes, state: serve_runner.jobs.JobState, attempts: int, max_attempts: int, available_at: float, created_at: float, updated_at: float, retry_delay: float, idempotency_key: str | None = None, checkpoint: bytes | None = None, result: bytes | None = None, cancel_requested: bool = False, error_code: str | None = None) -> None"
+  },
+  "JobCancelled": {
+    "async": false,
+    "bases": [
+      "serve_runner.jobs.QueueError"
+    ],
+    "members": {},
+    "signature": null
+  },
+  "JobContext": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "check_cancelled": {
+        "async": false,
+        "signature": "(self)"
+      },
+      "checkpoint": {
+        "async": false,
+        "signature": "(self, data: bytes)"
+      },
+      "heartbeat": {
+        "async": false,
+        "signature": "(self, *, lease_seconds=30)"
+      },
+      "job": {
+        "property": "(self) -> serve_runner.jobs.Job",
+        "writable": false
+      }
+    },
+    "signature": "(queue: serve_runner.jobs.JobQueue, lease: serve_runner.jobs.JobLease)"
+  },
+  "JobHandler": {
+    "async": false,
+    "bases": [
+      "typing.Protocol"
+    ],
+    "members": {
+      "__call__": {
+        "async": true,
+        "signature": "(self, context: serve_runner.job_execution.JobContext) -> bytes | None"
+      }
+    },
+    "signature": "(*args, **kwargs)"
+  },
+  "JobLease": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "job",
+      "worker",
+      "expires_at",
+      "token"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(job: serve_runner.jobs.Job, worker: str, expires_at: float, token: str) -> None"
+  },
+  "JobLimits": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "max_jobs",
+      "max_payload_bytes",
+      "max_checkpoint_bytes",
+      "max_result_bytes",
+      "timeout_database",
+      "max_lease_seconds"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(max_jobs: int = 10000, max_payload_bytes: int = 65536, max_checkpoint_bytes: int = 4194304, max_result_bytes: int = 65536, timeout_database: float = 5.0, max_lease_seconds: float = 3600.0) -> None"
+  },
+  "JobQueue": {
+    "async": false,
+    "bases": [
+      "typing.Protocol"
+    ],
+    "members": {
+      "acknowledge_cancel": {
+        "async": false,
+        "signature": "(self, lease: serve_runner.jobs.JobLease) -> serve_runner.jobs.Job"
+      },
+      "cancel": {
+        "async": false,
+        "signature": "(self, job_id: str) -> serve_runner.jobs.Job"
+      },
+      "check": {
+        "async": false,
+        "signature": "(self, lease: serve_runner.jobs.JobLease) -> serve_runner.jobs.Job"
+      },
+      "checkpoint": {
+        "async": false,
+        "signature": "(self, lease: serve_runner.jobs.JobLease, data: bytes) -> serve_runner.jobs.Job"
+      },
+      "claim": {
+        "async": false,
+        "signature": "(self, worker: str, *, lease_seconds: float = 30, kinds: tuple[str, ...] | None = None) -> serve_runner.jobs.JobLease | None"
+      },
+      "complete": {
+        "async": false,
+        "signature": "(self, lease: serve_runner.jobs.JobLease, result: bytes | None = None) -> serve_runner.jobs.Job"
+      },
+      "fail": {
+        "async": false,
+        "signature": "(self, lease: serve_runner.jobs.JobLease, *, error_code: str = 'handler_failed', retry_delay: float | None = None) -> serve_runner.jobs.Job"
+      },
+      "get": {
+        "async": false,
+        "signature": "(self, job_id: str) -> serve_runner.jobs.Job"
+      },
+      "reconcile": {
+        "async": false,
+        "signature": "(self) -> int"
+      },
+      "renew": {
+        "async": false,
+        "signature": "(self, lease: serve_runner.jobs.JobLease, *, lease_seconds: float = 30) -> serve_runner.jobs.JobLease"
+      },
+      "submit": {
+        "async": false,
+        "signature": "(self, kind: str, payload: bytes, *, idempotency_key: str | None = None, max_attempts: int = 3, retry_delay: float = 1, not_before: float | None = None) -> serve_runner.jobs.Job"
+      }
+    },
+    "signature": "(*args, **kwargs)"
+  },
+  "JobState": {
+    "async": false,
+    "bases": [
+      "enum.StrEnum"
+    ],
+    "members": {},
+    "signature": "(*values)",
+    "values": {
+      "CANCELLED": "cancelled",
+      "FAILED": "failed",
+      "QUEUED": "queued",
+      "RUNNING": "running",
+      "SUCCEEDED": "succeeded"
+    }
+  },
+  "JobWorkerLimits": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "concurrency",
+      "poll_interval",
+      "lease_seconds",
+      "renew_interval",
+      "timeout_job",
+      "timeout_stop"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(concurrency: int = 1, poll_interval: float = 0.1, lease_seconds: float = 30.0, renew_interval: float = 10.0, timeout_job: float = 300.0, timeout_stop: float = 5.0) -> None"
+  },
+  "JobWorkerStatus": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "ready",
+      "active",
+      "succeeded",
+      "failed",
+      "cancelled",
+      "lost"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(ready: bool, active: int, succeeded: int, failed: int, cancelled: int, lost: int) -> None"
+  },
+  "LeaseLost": {
+    "async": false,
+    "bases": [
+      "serve_runner.jobs.QueueError"
+    ],
+    "members": {},
+    "signature": null
+  },
+  "ListeningSocket": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "address": {
+        "property": "(self)",
+        "writable": false
+      },
+      "close": {
+        "async": false,
+        "signature": "(self)"
+      },
+      "duplicate": {
+        "async": false,
+        "signature": "(sock)"
+      },
+      "tcp": {
+        "async": false,
+        "signature": "(host='127.0.0.1', port=0, *, backlog=128)"
+      },
+      "unix": {
+        "async": false,
+        "signature": "(path, *, mode=384, backlog=128)"
+      }
+    },
+    "signature": "(sock, *, path=None, identity=None)"
+  },
+  "Manager": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {},
+    "signature": "(services: collections.abc.Sequence[serve_runner.models.Service]) -> None"
+  },
+  "PoolConfig": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "service",
+      "size",
+      "max_workers",
+      "timeout_start"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(service: str, size: int = 1, max_workers: int = 32, timeout_start: float = 10.0) -> None"
+  },
+  "PoolLimits": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "max_workers",
+      "timeout_start"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(max_workers: int = 32, timeout_start: float = 10.0) -> None"
+  },
+  "ProcessJobHandler": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "__call__": {
+        "async": true,
+        "signature": "(self, context)"
+      }
+    },
+    "signature": "(command, *, max_output_bytes=65536, timeout_stop=1.0, timeout_run=300.0, cwd=None, env=None)"
+  },
+  "QueueError": {
+    "async": false,
+    "bases": [
+      "builtins.RuntimeError"
+    ],
+    "members": {},
+    "signature": null
+  },
+  "QueueFull": {
+    "async": false,
+    "bases": [
+      "serve_runner.jobs.QueueError"
+    ],
+    "members": {},
+    "signature": null
+  },
+  "QueueWorker": {
+    "async": false,
+    "bases": [
+      "serve_runner.workers.AsyncWorker"
+    ],
+    "members": {
+      "ready": {
+        "property": "(self)",
+        "writable": false
+      },
+      "start": {
+        "async": true,
+        "signature": "(self, listeners)"
+      },
+      "status": {
+        "property": "(self)",
+        "writable": false
+      },
+      "stop": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "wait": {
+        "async": true,
+        "signature": "(self)"
+      }
+    },
+    "signature": "(queue, handlers: collections.abc.Mapping, *, worker_id='jobs', limits=None)"
+  },
+  "ReadinessError": {
+    "async": false,
+    "bases": [
+      "builtins.RuntimeError"
+    ],
+    "members": {},
+    "signature": null
+  },
+  "ResourcePolicy": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "max_open_files",
+      "max_cpu_seconds",
+      "max_file_bytes",
+      "max_address_space_bytes",
+      "core_dump_bytes"
+    ],
+    "frozen": true,
+    "members": {
+      "apply": {
+        "async": false,
+        "signature": "(self)"
+      },
+      "selected": {
+        "async": false,
+        "signature": "(self)"
+      },
+      "validate_platform": {
+        "async": false,
+        "signature": "(self)"
+      }
+    },
+    "signature": "(max_open_files: int | None = None, max_cpu_seconds: int | None = None, max_file_bytes: int | None = None, max_address_space_bytes: int | None = None, core_dump_bytes: int = 0) -> None"
+  },
+  "ResourceSnapshot": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "open_descriptors",
+      "self_peak_rss_bytes",
+      "reaped_children_peak_rss_bytes",
+      "reaped_children_user_seconds",
+      "reaped_children_system_seconds",
+      "scope"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(open_descriptors: int | None, self_peak_rss_bytes: int, reaped_children_peak_rss_bytes: int, reaped_children_user_seconds: float, reaped_children_system_seconds: float, scope: str = 'current process and all its reaped children') -> None"
+  },
+  "RestartPolicy": {
+    "async": false,
+    "bases": [
+      "enum.StrEnum"
+    ],
+    "members": {},
+    "signature": "(*values)",
+    "values": {
+      "ALWAYS": "always",
+      "NEVER": "never",
+      "ON_FAILURE": "on-failure"
+    }
+  },
+  "RuntimeConfig": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "directory",
+      "token_file",
+      "max_connections",
+      "max_frame_bytes",
+      "log_capacity",
+      "timeout_io",
+      "timeout_operation"
+    ],
+    "frozen": true,
+    "members": {
+      "credential_path": {
+        "property": "(self)",
+        "writable": false
+      },
+      "socket_path": {
+        "property": "(self)",
+        "writable": false
+      }
+    },
+    "signature": "(directory: str | None = None, token_file: str | None = None, max_connections: int = 16, max_frame_bytes: int = 65536, log_capacity: int = 128, timeout_io: float = 2.0, timeout_operation: float = 30.0) -> None"
+  },
+  "RuntimeTarget": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "reload": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "scale": {
+        "async": true,
+        "signature": "(self, size)"
+      },
+      "snapshot": {
+        "async": false,
+        "signature": "(self, *, details=False)"
+      },
+      "stop": {
+        "async": false,
+        "signature": "(self)"
+      }
+    },
+    "signature": "(runtime)"
+  },
+  "SQLiteJobQueue": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "__enter__": {
+        "async": false,
+        "signature": "(self)"
+      },
+      "__exit__": {
+        "async": false,
+        "signature": "(self, *exc)"
+      },
+      "acknowledge_cancel": {
+        "async": false,
+        "signature": "(self, lease)"
+      },
+      "backup": {
+        "async": false,
+        "signature": "(self, path, *, timeout=30)"
+      },
+      "cancel": {
+        "async": false,
+        "signature": "(self, job_id)"
+      },
+      "check": {
+        "async": false,
+        "signature": "(self, lease)"
+      },
+      "checkpoint": {
+        "async": false,
+        "signature": "(self, lease, data)"
+      },
+      "claim": {
+        "async": false,
+        "signature": "(self, worker, *, lease_seconds=30, kinds=None)"
+      },
+      "close": {
+        "async": false,
+        "signature": "(self)"
+      },
+      "complete": {
+        "async": false,
+        "signature": "(self, lease, result=None)"
+      },
+      "fail": {
+        "async": false,
+        "signature": "(self, lease, *, error_code='handler_failed', retry_delay=None)"
+      },
+      "get": {
+        "async": false,
+        "signature": "(self, job_id)"
+      },
+      "prune": {
+        "async": false,
+        "signature": "(self, *, before, limit=1000)"
+      },
+      "reconcile": {
+        "async": false,
+        "signature": "(self)"
+      },
+      "renew": {
+        "async": false,
+        "signature": "(self, lease, *, lease_seconds=30)"
+      },
+      "submit": {
+        "async": false,
+        "signature": "(self, kind, payload, *, idempotency_key=None, max_attempts=3, retry_delay=1, not_before=None)"
+      }
+    },
+    "signature": "(path, *, limits: serve_runner.jobs.JobLimits | None = None, clock=<built-in function time>)"
+  },
+  "SQLiteScheduler": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "register": {
+        "async": false,
+        "signature": "(self, schedule: serve_runner.scheduling.Schedule)"
+      },
+      "remove": {
+        "async": false,
+        "signature": "(self, name)"
+      },
+      "tick": {
+        "async": false,
+        "signature": "(self, *, now=None)"
+      }
+    },
+    "signature": "(queue: serve_runner.jobs.SQLiteJobQueue, *, max_schedules=128)"
+  },
+  "Schedule": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "name",
+      "kind",
+      "payload",
+      "start_at",
+      "interval_seconds",
+      "hour",
+      "minute",
+      "timezone",
+      "fold",
+      "missed",
+      "overlap",
+      "max_catch_up",
+      "misfire_grace",
+      "max_attempts",
+      "retry_delay"
+    ],
+    "frozen": true,
+    "members": {
+      "key_prefix": {
+        "property": "(self)",
+        "writable": false
+      },
+      "latest_at": {
+        "async": false,
+        "signature": "(self, now)"
+      },
+      "next_after": {
+        "async": false,
+        "signature": "(self, after)"
+      }
+    },
+    "signature": "(name: str, kind: str, payload: bytes, start_at: float, interval_seconds: float | None = None, hour: int | None = None, minute: int = 0, timezone: str = 'UTC', fold: str = 'first', missed: str = 'coalesce', overlap: str = 'skip', max_catch_up: int = 16, misfire_grace: float = 60.0, max_attempts: int = 3, retry_delay: float = 1.0) -> None"
+  },
+  "ScheduleReport": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "submitted",
+      "suppressed",
+      "backlog"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(submitted: tuple[serve_runner.jobs.Job, ...], suppressed: int, backlog: bool) -> None"
+  },
+  "ScheduledWorker": {
+    "async": false,
+    "bases": [
+      "serve_runner.workers.AsyncWorker"
+    ],
+    "members": {
+      "ready": {
+        "property": "(self)",
+        "writable": false
+      },
+      "start": {
+        "async": true,
+        "signature": "(self, listeners)"
+      },
+      "stop": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "wait": {
+        "async": true,
+        "signature": "(self)"
+      }
+    },
+    "signature": "(scheduler, *, poll_interval=1.0, timeout_stop=5.0)"
+  },
+  "Service": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "name",
+      "command",
+      "depends_on",
+      "restart",
+      "max_restarts",
+      "backoff_initial",
+      "backoff_max",
+      "timeout_stop",
+      "cwd",
+      "env",
+      "health",
+      "requires_ready",
+      "timeout_start",
+      "restart_stability",
+      "backoff_jitter",
+      "pass_fds",
+      "unset_env",
+      "resources",
+      "env_files"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(name: str, command: tuple[str, ...], depends_on: tuple[str, ...] = (), restart: serve_runner.models.RestartPolicy = <RestartPolicy.NEVER: 'never'>, max_restarts: int = 3, backoff_initial: float = 0.1, backoff_max: float = 5.0, timeout_stop: float = 5.0, cwd: str | None = None, env: collections.abc.Mapping[str, str] = <factory>, health: serve_runner.health.HealthPolicy | None = None, requires_ready: tuple[str, ...] = (), timeout_start: float = 10.0, restart_stability: float = 30.0, backoff_jitter: float = 0.1, pass_fds: tuple[int, ...] = (), unset_env: tuple[str, ...] = (), resources: serve_runner.resources.ResourcePolicy | None = None, env_files: collections.abc.Mapping[str, str] = <factory>) -> None"
+  },
+  "ServiceState": {
+    "async": false,
+    "bases": [
+      "enum.StrEnum"
+    ],
+    "members": {},
+    "signature": "(*values)",
+    "values": {
+      "EXITED": "exited",
+      "FAILED": "failed",
+      "PENDING": "pending",
+      "RUNNING": "running",
+      "STARTING": "starting",
+      "STOPPED": "stopped",
+      "STOPPING": "stopping"
+    }
+  },
+  "ServiceStatus": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "fields": [
+      "state",
+      "pid",
+      "returncode",
+      "restarts",
+      "failure_reason",
+      "alive",
+      "live",
+      "ready",
+      "progress",
+      "restart_budget_used"
+    ],
+    "frozen": true,
+    "members": {},
+    "signature": "(state: serve_runner.models.ServiceState = <ServiceState.PENDING: 'pending'>, pid: int | None = None, returncode: int | None = None, restarts: int = 0, failure_reason: str | None = None, alive: bool = False, live: bool | None = None, ready: bool | None = None, progress: int | None = None, restart_budget_used: int = 0) -> None"
+  },
+  "Supervisor": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "processes": {
+        "property": "(self)",
+        "writable": false
+      },
+      "ready": {
+        "property": "(self)",
+        "writable": false
+      },
+      "resource_usage": {
+        "property": "(self)",
+        "writable": false
+      },
+      "run": {
+        "async": true,
+        "signature": "(self) -> int"
+      },
+      "run_sync": {
+        "async": false,
+        "signature": "(self) -> int"
+      },
+      "statuses": {
+        "property": "(self)",
+        "writable": false
+      },
+      "stop": {
+        "async": false,
+        "signature": "(self) -> None"
+      }
+    },
+    "signature": "(manager: serve_runner.models.Manager, *, health_checks=None, clock=<built-in function monotonic>, random_source=<built-in method random of Random object>) -> None"
+  },
+  "SystemdNotifier": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "from_environment": {
+        "async": false,
+        "signature": "(environment=None)"
+      },
+      "send": {
+        "async": true,
+        "signature": "(self, state)"
+      }
+    },
+    "signature": "(path=None, *, watchdog_interval=None, timeout=1.0)"
+  },
+  "Worker": {
+    "async": false,
+    "bases": [
+      "typing.Protocol"
+    ],
+    "members": {
+      "ready": {
+        "property": "(self) -> bool",
+        "writable": false
+      },
+      "start": {
+        "async": true,
+        "signature": "(self, listeners) -> None"
+      },
+      "stop": {
+        "async": true,
+        "signature": "(self) -> None"
+      },
+      "wait": {
+        "async": true,
+        "signature": "(self) -> int"
+      }
+    },
+    "signature": "(*args, **kwargs)"
+  },
+  "WorkerError": {
+    "async": false,
+    "bases": [
+      "builtins.RuntimeError"
+    ],
+    "members": {},
+    "signature": null
+  },
+  "WorkerPool": {
+    "async": false,
+    "bases": [
+      "builtins.object"
+    ],
+    "members": {
+      "__aenter__": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "__aexit__": {
+        "async": true,
+        "signature": "(self, *exc)"
+      },
+      "close": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "ready": {
+        "property": "(self)",
+        "writable": false
+      },
+      "roll": {
+        "async": true,
+        "signature": "(self, factory=None)"
+      },
+      "run": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "scale": {
+        "async": true,
+        "signature": "(self, size)"
+      },
+      "start": {
+        "async": true,
+        "signature": "(self)"
+      },
+      "stop": {
+        "async": false,
+        "signature": "(self)"
+      },
+      "workers": {
+        "property": "(self)",
+        "writable": false
+      }
+    },
+    "signature": "(factory, listeners=(), *, size=1, limits=None, owns_listeners=True, notifier=None)"
+  },
+  "build_runtime": {
+    "async": false,
+    "signature": "(profile, *, listeners=(), notifier=None)"
+  },
+  "doctor": {
+    "async": false,
+    "signature": "(profile)"
+  },
+  "execute_job": {
+    "async": true,
+    "signature": "(queue: serve_runner.jobs.JobQueue, lease: serve_runner.jobs.JobLease, handler: serve_runner.job_execution.JobHandler, *, timeout: float | None = None) -> serve_runner.jobs.Job"
+  },
+  "generate_nginx": {
+    "async": false,
+    "signature": "(*, host='127.0.0.1', port=8000, server_name='localhost', listen_host='0.0.0.0', listen_port=80)"
+  },
+  "generate_systemd": {
+    "async": false,
+    "signature": "(profile, config_path, executable, *, user='serve-runtime', unit='serve-runtime')"
+  },
+  "listeners_from_systemd": {
+    "async": false,
+    "signature": "(*, environment=None)"
+  },
+  "load_config": {
+    "async": false,
+    "signature": "(path: str | pathlib.Path) -> serve_runner.models.Manager"
+  },
+  "load_profile": {
+    "async": false,
+    "signature": "(path, *, overrides=None)"
+  },
+  "resource_capabilities": {
+    "async": false,
+    "signature": "()"
+  },
+  "resource_snapshot": {
+    "async": false,
+    "signature": "()"
+  },
+  "run_profile": {
+    "async": true,
+    "signature": "(profile, *, listeners=())"
+  },
+  "transition": {
+    "async": false,
+    "signature": "(current: serve_runner.models.ServiceState, target: serve_runner.models.ServiceState) -> serve_runner.models.ServiceState"
+  }
+}

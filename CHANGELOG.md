@@ -1,5 +1,11 @@
 # Release notes
 
+## Core stable contract — unreleased
+
+- Versioned public constructor/method/dataclass/enum and coroutine contract checks from source and installed artifacts.
+- Compatibility/deprecation, private security reporting and explicit platform/lifecycle/IPC/job/recovery guarantees.
+- Stable qualification review of installation, crash/soak, handoff, restoration and application rollback receipts.
+
 ## Restoration and rollback — unreleased
 
 - Installed prior/candidate artifact rehearsal with real process death during an upgrade transaction.
