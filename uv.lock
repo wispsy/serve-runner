@@ -85,7 +85,7 @@ source = { git = "https://github.com/wispsy/serve-asgi?rev=83bc98b5ed35f9933dac2
 [[package]]
 name = "serve-gateway"
 version = "0.1.0"
-source = { git = "https://github.com/wispsy/serve-gateway?rev=ca2b01c2fa613ab47da574cad0a59794711b7ddb#ca2b01c2fa613ab47da574cad0a59794711b7ddb" }
+source = { git = "https://github.com/wispsy/serve-gateway?rev=92115a43ad484f0f5ce8dfa4a1403804c9c9823b#92115a43ad484f0f5ce8dfa4a1403804c9c9823b" }
 
 [[package]]
 name = "serve-runner"
@@ -111,7 +111,7 @@ workflow-qualification = [
 connectivity-qualification = [
     { name = "playwright", specifier = "==1.65.3" },
     { name = "serve-asgi", git = "https://github.com/wispsy/serve-asgi?rev=83bc98b5ed35f9933dac20e95097dcd7acbfd486" },
-    { name = "serve-gateway", git = "https://github.com/wispsy/serve-gateway?rev=ca2b01c2fa613ab47da574cad0a59794711b7ddb" },
+    { name = "serve-gateway", git = "https://github.com/wispsy/serve-gateway?rev=92115a43ad484f0f5ce8dfa4a1403804c9c9823b" },
 ]
 qualification = [{ name = "serve-asgi", git = "https://github.com/wispsy/serve-asgi?rev=83bc98b5ed35f9933dac20e95097dcd7acbfd486" }]
 workflow-qualification = [{ name = "function-sequence", specifier = "==0.2.0" }]

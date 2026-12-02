@@ -36,7 +36,7 @@ async def capabilities(check_signaling):
 
 ## Signaling affinity and endpoint ownership
 
-Browser offers, answers and candidates are transient control traffic. Once connected, native data channels bypass ingress, the gateway and the supervisor. The [gateway browser profile](https://github.com/wispsy/serve-gateway/blob/main/docs/browser-qualification.md) supplies authentication, discovery authorization, finite negotiation state and two real browser engines. It uses host candidates on loopback and configures no STUN/TURN servers or media.
+Browser offers, answers and candidates are transient control traffic. Once connected, native data channels bypass ingress, the gateway and the supervisor. The [gateway browser profile](https://github.com/wispsy/serve-gateway/blob/main/docs/browser-qualification.md) supplies authentication, discovery authorization, finite negotiation state and two real browser engines. It accepts direct host/peer-reflexive candidates and configures no STUN/TURN servers or media.
 
 `EndpointWorker(factory, listener_factory=ListeningSocket.tcp)` owns one loopback TCP listener per worker by default. Its synchronous factory receives that `ListeningSocket` and returns a fresh `Worker`; the wrapper passes the same listener to the worker's `start()`. It rejects pool-shared listeners. Stop, failed warmup and cancellation close the owned endpoint after stopping the selected worker. `address` becomes `None` after cleanup; the wrapper is single-use.
 
