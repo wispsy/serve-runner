@@ -1,5 +1,10 @@
 # Release notes
 
+## Resource and crash qualification — unreleased
+
+- Opt-in child process descriptor/CPU/file/address-space ceilings with inherited-limit protection and redacted setup failures.
+- Explicitly scoped resource observations and reproducible worker/supervisor death, enclosing-owner cleanup and recovery/soak receipts.
+
 ## Application topology — unreleased
 
 - Pinned installed Pretty Notebook profile across four supervised workers and private nginx/local IPC.

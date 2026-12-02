@@ -66,3 +66,5 @@ The runtime has no daemon/control socket, status command, jobs database, schedul
 [Worker pools and listener handoff](workers.md) covers async/ASGI/command workers, bounded scaling/replacement and optional systemd integration.
 
 [Pretty Notebook staging topology](prettynb-staging.md) composes pinned installed workers, local IPC, ingress and complete stopped-state recovery.
+
+[Resource policy and crash recovery](resources-and-recovery.md) defines opt-in OS ceilings, scoped accounting and measured supervisor/worker death boundaries.
