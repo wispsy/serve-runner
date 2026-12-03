@@ -1,5 +1,10 @@
 # Release notes
 
+## First-party relay recovery — unreleased
+
+- Installed optional relay supervision with private current-PID readiness and fresh heartbeats, finite crash/restart exercise and independent signaling availability.
+- Linux/macOS recovery receipts retain source/settings/outcomes while base runtime dependencies remain empty.
+
 ## Optional connectivity — unreleased
 
 - Independently owned worker endpoints and opt-in capability checks with finite deadlines and fixed diagnostics.

@@ -23,6 +23,37 @@ async def operate(stop, gateway_factory, signaling_factory, *, relay_factory=Non
 
 Factories own the selected worker adapter and listener policy. Use `CommandWorker(Service(...), health_check=...)` for an external executable, `AsyncWorker` for an injected coroutine or `ASGIWorker` for an explicitly selected application server. A relay that binds its own sockets can use `CommandWorker` without inherited listeners. An fd-aware service can use `EndpointWorker`. No relay executable, public hostname, credentials, firewall change or external service is inferred or started by these helpers.
 
+## First-party relay supervision
+
+The optional `relay-qualification` development group explicitly selects the
+gateway's first-party STUN/TURN CLI; base runner installation remains independent.
+The [installed recovery profile](../scripts/qualify_relay.py) runs it through
+`CommandWorker` with no inherited listeners and application-owned private secret,
+readiness, heartbeat and aggregate metrics paths. Readiness checks require the
+current PID, declared relay capability and a heartbeat newer than the first
+probe of that PID. A stale PID or heartbeat cannot warm a replacement. Receipt
+readers reject symlinks, other owners, public permissions and oversized files.
+
+The profile kills and restarts the relay twice within a two-restart budget,
+checks fresh readiness and real UDP Binding after each replacement, and verifies
+that an independently supervised signaling PID remains ready throughout. Normal
+close removes owned health receipts and reaps every recorded process. Reports
+retain package/source/profile identities and fixed outcomes without credentials,
+peer identities, data or network addresses. Linux/macOS CI runs normal installed
+packages and retains the sanitized receipt.
+
+```sh
+uv run --locked --group relay-qualification --no-editable python -I scripts/qualify_relay.py
+```
+
+Relay restart closes its sockets and loses all allocations, permissions, channels
+and nonces. Clients need new allocations and fresh negotiation; existing sessions
+are not migrated. The relay CLI can serve TCP/TLS clients to UDP relay endpoints,
+but the recovery profile measures process/health isolation and UDP availability.
+Gateway's separate browser/network qualification covers actual relayed data and
+fallback. Deployment, certificate/secret provisioning, port mappings and public
+network qualification remain explicit operator tasks.
+
 `CapabilityProbe(name, check, enabled=True, timeout=2)` calls an explicitly supplied **async** check. Omitting `enabled=True` returns `disabled` without calling the check. Enabled probes accept only an exact `True` as available, enforce a finite deadline and return fixed `available`, `unavailable`, `timeout` or `check_failed` reasons without provider exception text. Cancellation propagates. Checks must cooperate with cancellation and close their own resources. Readiness probes and restart policy remain separate; a capability result does not automatically restart or install anything.
 
 ```python

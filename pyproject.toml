@@ -28,9 +28,10 @@ source-include = ["tests/**", "docs/**", "scripts/**", "IMPLEMENTATION_PLAN.md",
 
 [tool.uv.sources]
 serve-asgi = { git = "https://github.com/wispsy/serve-asgi", rev = "83bc98b5ed35f9933dac20e95097dcd7acbfd486" }
-serve-gateway = { git = "https://github.com/wispsy/serve-gateway", rev = "92115a43ad484f0f5ce8dfa4a1403804c9c9823b" }
+serve-gateway = { git = "https://github.com/wispsy/serve-gateway", rev = "ffb4a9023feb21bb493f0e45e8bd0e5eb75779b1" }
 
 [dependency-groups]
 qualification = ["serve-asgi"]
 workflow-qualification = ["function-sequence==0.2.0"]
 connectivity-qualification = [{ include-group = "qualification" }, "serve-gateway", "playwright==1.65.3"]
+relay-qualification = [{ include-group = "qualification" }, "serve-gateway"]
