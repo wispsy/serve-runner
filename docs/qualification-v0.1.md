@@ -1,6 +1,6 @@
 # v0.1 developer qualification
 
-This is the initial foundation qualification baseline, not a production or publication claim. Subsequent feature changes have their own tests and milestones. The package version remains unreleased until an explicitly authorized publication.
+This is the initial foundation qualification baseline, not a production or publication claim. Subsequent feature changes have their own tests and milestones. The first stable package release is 1.0.0; this guide preserves the earlier foundation review.
 
 ## Reproduce
 
@@ -21,8 +21,8 @@ The distribution check builds isolated installations of both the wheel and sourc
 - [x] Wheel and source installations exercise real runtime behavior and CLI status codes.
 - [x] Linux/macOS verification is encoded in CI.
 - [x] Installation/rollback uses explicit artifact versions in a fresh environment; retain the existing application stack until deployment qualification.
-- [ ] Choose and authorize a package release/version after reviewing its exact source and release notes.
-- [ ] Verify the pending PyPI publisher identity and publish the matching GitHub release.
+
+The [1.0.0 release task](https://github.com/wispsy/serve-runner/issues/34) records the selected source, publication and registry verification separately from this foundation checklist.
 
 A rollback uses the previously verified wheel in a new environment, reruns its smoke, then replaces the service only after success. These ephemeral foundation runtimes provide no durable-state schema migration. Never overwrite a published version.
 

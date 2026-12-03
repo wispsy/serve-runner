@@ -34,10 +34,10 @@ Restoring an earlier snapshot can forget acknowledgements, submissions and sched
 uv build
 uv run --locked python -W error scripts/qualify_restoration.py \
   --previous-wheel /srv/retained/serve_runner-0.1.0-py3-none-any.whl \
-  --candidate-wheel dist/serve_runner-0.1.0-py3-none-any.whl \
+  --candidate-wheel dist/serve_runner-1.0.0-py3-none-any.whl \
   --output reports/restoration.json
 ```
 
 The script installs both explicit wheels without runtime dependencies into fresh environments. Separate processes seed jobs/schedules, commit application data, die inside a candidate migration, reopen live state with the prior wheel and restore coordinated snapshots into a clean directory using the candidate. It verifies terminal/cancelled/exhausted states, checkpoint retry, destination idempotency, preserved schedule cursors and refusal of an unsupported committed schema. The receipt records platform, Python/SQLite versions, source, artifact hashes, counts and elapsed time; assertions or failed child processes fail the gate.
 
-Linux/macOS CI builds a retained baseline from `2019b17` (RUN-10/RUN-11) and the candidate wheel, then retains the receipt. Both currently carry the unreleased scaffold version `0.1.0`; the hashes identify artifacts, and identical hashes are possible when only qualification material changes. This rehearsal covers the declared queue schema and a stopped application fixture. Actual application/ingress rollback is separately covered by the [Pretty Notebook topology profile](prettynb-staging.md); production migration, host failure and storage guarantees require deployment-specific evidence.
+Linux/macOS CI builds a retained baseline from `2019b17` (RUN-10/RUN-11) and the candidate wheel, then retains the receipt. The retained baseline carries the unpublished scaffold version `0.1.0`, while the release candidate carries `1.0.0`; hashes identify the exact artifacts independently of their versions. This rehearsal covers the declared queue schema and a stopped application fixture. Actual application/ingress rollback is separately covered by the [Pretty Notebook topology profile](prettynb-staging.md); production migration, host failure and storage guarantees require deployment-specific evidence.

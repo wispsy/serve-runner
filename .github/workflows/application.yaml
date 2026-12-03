@@ -61,7 +61,7 @@ jobs:
           uv build --wheel --out-dir "$RUNNER_TEMP/paired"
           uv build .qualification/asgi --wheel --out-dir "$RUNNER_TEMP/paired"
           uv build .qualification/gateway --wheel --out-dir "$RUNNER_TEMP/paired"
-          python .qualification/asgi/scripts/prepare_prettynb.py --source .qualification/prettynb --directory "$RUNNER_TEMP/prettynb-profile" --serving-wheel "$RUNNER_TEMP/paired/serve_asgi-0.1.0-py3-none-any.whl" --extra-wheel "$RUNNER_TEMP/paired/serve_gateway-0.1.0-py3-none-any.whl" --extra-wheel "$RUNNER_TEMP/paired/serve_runner-0.1.0-py3-none-any.whl"
+          python .qualification/asgi/scripts/prepare_prettynb.py --source .qualification/prettynb --directory "$RUNNER_TEMP/prettynb-profile" --serving-wheel "$RUNNER_TEMP/paired"/serve_asgi-*.whl --extra-wheel "$RUNNER_TEMP/paired"/serve_gateway-*.whl --extra-wheel "$RUNNER_TEMP/paired"/serve_runner-*.whl
           python .qualification/asgi/scripts/build_ingress.py "$RUNNER_TEMP/qualification-ingress"
       - name: Verify ingress, workers, shared state and recovery
         run: '"$RUNNER_TEMP/prettynb-profile/candidate/bin/python" scripts/qualify_prettynb.py --manifest "$RUNNER_TEMP/prettynb-profile/manifest.json" --asgi-source .qualification/asgi --gateway-source .qualification/gateway --nginx "$RUNNER_TEMP/qualification-ingress/nginx-1.30.8/objs/nginx" --output reports/prettynb.json'
