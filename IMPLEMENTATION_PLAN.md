@@ -372,6 +372,16 @@ Milestone: **v1.0**. Prerequisites: [RUN-12](https://github.com/wispsy/serve-run
 
 Verification: Stable release qualification report with upgrade/rollback, orphan, resource, durable job and deployment receipts.
 
+#### [RUN-15: Qualify first-party relay supervision and recovery](https://github.com/wispsy/serve-runner/issues/32)
+
+Milestone: **v0.8**. Prerequisites: [GW-11D](https://github.com/wispsy/serve-gateway/issues/35), [GW-11E1](https://github.com/wispsy/serve-gateway/issues/41).
+
+- Supervise the explicitly selected relay through existing command workers without a mandatory gateway dependency.
+- Require protected current-PID readiness and fresh heartbeats; refuse stale receipts and retain independent signaling availability during bounded relay restart.
+- Record installed Linux/macOS recovery evidence, socket/session loss boundaries and complete process/receipt cleanup.
+
+Verification: Real relay crashes/restarts, independently available signaling, current-PID/fresh-heartbeat admission, UDP availability and owned process/receipt cleanup.
+
 ### serve-gateway
 
 #### [GW-01: Establish bounded messaging primitives and package foundations](https://github.com/wispsy/serve-gateway/issues/1)
@@ -493,6 +503,10 @@ First-party relay delivery tasks, in prerequisite order:
 - [GW-11C](https://github.com/wispsy/serve-gateway/issues/34)
 - [GW-11D](https://github.com/wispsy/serve-gateway/issues/35)
 - [GW-11E](https://github.com/wispsy/serve-gateway/issues/36)
+- [GW-11E1 private browser configuration/health](https://github.com/wispsy/serve-gateway/issues/41)
+- [RUN-15 relay supervision/recovery](https://github.com/wispsy/serve-runner/issues/32)
+
+The [relay qualification guide](https://github.com/wispsy/serve-gateway/blob/main/docs/relay-qualification.md) records exact browser, IPv4/IPv6, network, resource and recovery boundaries. Linked issues and retained CI receipts own current acceptance; configured URLs alone are not interoperability evidence.
 
 #### [GW-12: Evaluate and qualify optional native WebRTC endpoints](https://github.com/wispsy/serve-gateway/issues/12)
 
@@ -503,6 +517,8 @@ Milestone: **v0.9**. Prerequisites: [GW-11](https://github.com/wispsy/serve-gate
 - Audio/video remains a separate needs-driven scope decision.
 
 Verification: Approved endpoint interoperability and resource/security matrix, or documented deferral; base runtime remains independent.
+
+The [native feasibility decision](https://github.com/wispsy/serve-gateway/blob/main/docs/native-endpoints.md) evaluates an existing DTLS binding before assuming a custom compiled wrapper. Its isolated probe does not add a project runtime dependency or implement ICE/SCTP/DCEP. Native endpoint implementation remains deferred pending an approved optional dependency set and finite data-only contract; media remains separate.
 
 #### [GW-13: Qualify stable messaging guarantees and interoperability](https://github.com/wispsy/serve-gateway/issues/13)
 

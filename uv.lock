@@ -85,7 +85,7 @@ source = { git = "https://github.com/wispsy/serve-asgi?rev=83bc98b5ed35f9933dac2
 [[package]]
 name = "serve-gateway"
 version = "0.1.0"
-source = { git = "https://github.com/wispsy/serve-gateway?rev=92115a43ad484f0f5ce8dfa4a1403804c9c9823b#92115a43ad484f0f5ce8dfa4a1403804c9c9823b" }
+source = { git = "https://github.com/wispsy/serve-gateway?rev=ffb4a9023feb21bb493f0e45e8bd0e5eb75779b1#ffb4a9023feb21bb493f0e45e8bd0e5eb75779b1" }
 
 [[package]]
 name = "serve-runner"
@@ -101,6 +101,10 @@ connectivity-qualification = [
 qualification = [
     { name = "serve-asgi" },
 ]
+relay-qualification = [
+    { name = "serve-asgi" },
+    { name = "serve-gateway" },
+]
 workflow-qualification = [
     { name = "function-sequence" },
 ]
@@ -111,7 +115,11 @@ workflow-qualification = [
 connectivity-qualification = [
     { name = "playwright", specifier = "==1.65.3" },
     { name = "serve-asgi", git = "https://github.com/wispsy/serve-asgi?rev=83bc98b5ed35f9933dac20e95097dcd7acbfd486" },
-    { name = "serve-gateway", git = "https://github.com/wispsy/serve-gateway?rev=92115a43ad484f0f5ce8dfa4a1403804c9c9823b" },
+    { name = "serve-gateway", git = "https://github.com/wispsy/serve-gateway?rev=ffb4a9023feb21bb493f0e45e8bd0e5eb75779b1" },
 ]
 qualification = [{ name = "serve-asgi", git = "https://github.com/wispsy/serve-asgi?rev=83bc98b5ed35f9933dac20e95097dcd7acbfd486" }]
+relay-qualification = [
+    { name = "serve-asgi", git = "https://github.com/wispsy/serve-asgi?rev=83bc98b5ed35f9933dac20e95097dcd7acbfd486" },
+    { name = "serve-gateway", git = "https://github.com/wispsy/serve-gateway?rev=ffb4a9023feb21bb493f0e45e8bd0e5eb75779b1" },
+]
 workflow-qualification = [{ name = "function-sequence", specifier = "==0.2.0" }]

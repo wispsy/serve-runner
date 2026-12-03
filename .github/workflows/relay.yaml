@@ -1,0 +1,54 @@
+name: First-party relay recovery
+
+on:
+  pull_request:
+    paths:
+      - scripts/qualify_relay.py
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/relay.yaml
+  push:
+    branches: [main]
+    paths:
+      - scripts/qualify_relay.py
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/relay.yaml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relay-recovery-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recovery:
+    name: Relay recovery (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14'
+      - name: Install the explicitly selected optional packages
+        run: |
+          python -m pip install uv==0.13.9
+          uv sync --locked --group relay-qualification --no-editable
+      - name: Qualify current-process readiness, independent signaling and bounded restart
+        run: uv run --locked --group relay-qualification --no-editable python -I scripts/qualify_relay.py --output reports/relay.json
+      - name: Retain the sanitized installed recovery receipt
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: relay-recovery-${{ matrix.os }}
+          path: reports/relay.json
+          if-no-files-found: error
