@@ -68,7 +68,7 @@ jobs:
         id: restoration
         run: |
           uv build --project .restoration-baseline --out-dir "$RUNNER_TEMP/restoration-wheels"
-          uv run --locked python -W error scripts/qualify_restoration.py --previous-wheel "$RUNNER_TEMP/restoration-wheels/serve_runner-0.1.0-py3-none-any.whl" --candidate-wheel dist/serve_runner-0.1.0-py3-none-any.whl --output reports/restoration.json
+          uv run --locked python -W error scripts/qualify_restoration.py --previous-wheel "$RUNNER_TEMP/restoration-wheels/serve_runner-0.1.0-py3-none-any.whl" --candidate-wheel dist/serve_runner-*.whl --output reports/restoration.json
       - name: Retain restoration receipt
         if: ${{ always() && steps.restoration.outcome != 'skipped' }}
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5

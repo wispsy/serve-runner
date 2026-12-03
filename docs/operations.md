@@ -75,7 +75,7 @@ Build or obtain approved wheel/source artifacts, retain their hashes and install
 
 ```sh
 python3.14 -m venv /srv/application/env
-uv pip install --python /srv/application/env/bin/python /srv/artifacts/serve_runner-0.1.0-py3-none-any.whl
+uv pip install --python /srv/application/env/bin/python /srv/artifacts/serve_runner-1.0.0-py3-none-any.whl
 /srv/application/env/bin/serve-runner validate /srv/application/serve.toml
 /srv/application/env/bin/serve-runner doctor /srv/application/serve.toml
 serve-runner generate systemd /srv/application/serve.toml --executable /srv/application/env/bin/serve-runner

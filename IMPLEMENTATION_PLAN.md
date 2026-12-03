@@ -66,6 +66,10 @@ At v0.4, actual Pretty Notebook behavior must work in a controlled staging profi
 
 v0.7 adds browser-native signaling. The v0.8 track selected on 2026-12-02 implements an optional first-party STUN/TURN service using standard-library/platform cryptography, then qualifies authenticated UDP relay and TCP/TLS fallback. The v0.9 track evaluates an existing reviewed DTLS binding or a narrow native wrapper around platform OpenSSL before any optional native data endpoint is selected. Media has a separate needs-driven decision. These optional connectivity tracks do not block stable core serving, supervision or messaging APIs.
 
+## First stable package release
+
+The completed core and optional-connectivity gates form the 1.0.0 release target selected on 2026-12-03. Each repository tracks its reviewed source, CI, Trusted Publishing run and registry verification in its release task: [serve-asgi REL-01](https://github.com/wispsy/serve-asgi/issues/29), [serve-runner REL-01](https://github.com/wispsy/serve-runner/issues/34), and [serve-gateway REL-01](https://github.com/wispsy/serve-gateway/issues/46). The earlier 0.1.0 labels identify unpublished development baselines. Native endpoint implementation remains deferred under the recorded feasibility decision; publication does not provision or deploy services.
+
 ## Testing and evidence
 
 | Layer | Required evidence and placement |
@@ -88,7 +92,7 @@ Each repository contains src/<package>/, tests/, docs/, scripts/, README.md, IMP
 
 CI uses locked uv environments, treats compilation warnings as errors, runs unittest discovery, builds wheel/source distributions, and tests installed API/CLI behavior in fresh isolated environments. The original uv_build backend range is preserved. No new runtime dependency is added for implementation convenience.
 
-release.yaml runs only for a published GitHub release, checks that the tag is exactly v<package-version> and belongs to main, reruns relevant verification, builds and validates both artifacts, and passes those artifacts to a separate publish job. Only that job has id-token: write and uses environment pypi plus PyPA Trusted Publishing. Each repository's pypi environment permits v* tags. There are no API tokens in workflow files. The pending PyPI publisher configuration supplied by the owner must match wispsy/<repository>, release.yaml and pypi; verify that identity at the first authorized publication. This session configures workflows and environments without publishing a package or deploying an application.
+release.yaml runs only for a published GitHub release, checks that the tag is exactly v<package-version> and belongs to main, reruns relevant verification, builds and validates both artifacts, and passes those artifacts to a separate publish job. Only that job has id-token: write and uses environment pypi plus PyPA Trusted Publishing. Each repository's pypi environment permits v* tags. There are no API tokens in workflow files. The PyPI publisher configuration must match wispsy/<repository>, release.yaml and pypi; the first authorized publication verifies that identity through OIDC. Release tasks retain publication and registry receipts separately from implementation qualification. Production deployment requires separate authorization.
 
 ## First delivery batch
 

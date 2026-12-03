@@ -89,7 +89,7 @@ source = { git = "https://github.com/wispsy/serve-gateway?rev=ffb4a9023feb21bb49
 
 [[package]]
 name = "serve-runner"
-version = "0.1.0"
+version = "1.0.0"
 source = { editable = "." }
 
 [package.dev-dependencies]
