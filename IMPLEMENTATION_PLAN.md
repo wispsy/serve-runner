@@ -56,7 +56,7 @@ Versions describe coordinated development gates, not mandatory simultaneous rele
 | v0.5 | Production hardening: conformance, security, crash recovery, load and soak evidence. |
 | v0.6 | Independent operations: durable jobs, deployment profiles, diagnostics and restoration. |
 | v0.7 | Extended connectivity: peer discovery and browser WebRTC signaling. |
-| v0.8 | Relay infrastructure: authenticated STUN/TURN integration and controlled fallback. |
+| v0.8 | First-party relay: authenticated STUN/TURN implementation and qualified fallback. |
 | v0.9 | Optional native endpoints: explicit dependency decision and interoperability qualification. |
 | v1.0 | Stable platform: published guarantees, compatibility policy and reproducible qualification. |
 
@@ -64,7 +64,7 @@ The v0.1 deliverables are validated ASGI/lifespan contracts plus a bounded one-r
 
 At v0.4, actual Pretty Notebook behavior must work in a controlled staging profile without mandatory Uvicorn, Gunicorn or external messaging infrastructure. Inspect the application and its dependency graph at implementation time. Prove cross-worker state visibility, version tracking, concurrent writes, authentication, restart and rollback. Existing deployment remains available until the replacement is verified. Production deployment is a separate operation.
 
-v0.7 adds browser-native signaling. v0.8 requires a reviewed, explicitly approved self-hosted STUN/TURN integration. v0.9 requires a feasibility/dependency decision before optional native endpoints. Media has a separate needs-driven decision. These optional connectivity tracks do not block stable core serving, supervision or messaging APIs.
+v0.7 adds browser-native signaling. The v0.8 track selected on 2026-12-02 implements an optional first-party STUN/TURN service using standard-library/platform cryptography, then qualifies authenticated UDP relay and TCP/TLS fallback. The v0.9 track evaluates an existing reviewed DTLS binding or a narrow native wrapper around platform OpenSSL before any optional native data endpoint is selected. Media has a separate needs-driven decision. These optional connectivity tracks do not block stable core serving, supervision or messaging APIs.
 
 ## Testing and evidence
 
@@ -102,7 +102,7 @@ These are five focused PRs. Independent foundations target main; dependent runti
 
 ## Task registry
 
-Acceptance and verification are included here for a complete baseline; linked issues own subsequent scope changes, status and implementation receipts. Native GitHub dependency links mirror the prerequisites below. Optional relay/native work is Deferred until its decision gate is authorized.
+Acceptance and verification are included here for a complete baseline; linked issues own subsequent scope changes, status and implementation receipts. Native GitHub dependency links mirror the prerequisites below. First-party relay implementation and a subsequent native data-endpoint feasibility spike were selected on 2026-12-02; linked issue status owns current progress and prerequisites.
 
 ### serve-asgi
 
@@ -475,21 +475,30 @@ Milestone: **v0.7**. Prerequisites: [GW-09](https://github.com/wispsy/serve-gate
 
 Verification: Two real browsers, discovery authorization, negotiation timeout/retry and direct data-channel exchange.
 
-#### [GW-11: Integrate authenticated STUN and TURN relay infrastructure](https://github.com/wispsy/serve-gateway/issues/11)
+#### [GW-11: Implement authenticated first-party STUN/TURN relaying](https://github.com/wispsy/serve-gateway/issues/11)
 
 Milestone: **v0.8**. Prerequisites: [GW-10](https://github.com/wispsy/serve-gateway/issues/10), [RUN-13](https://github.com/wispsy/serve-runner/issues/13).
 
-- Choose a reviewed self-hosted adapter/profile with explicit infrastructure and dependency approval before implementation.
-- Use established ICE/STUN/TURN and cryptographic implementations; define short-lived relay credentials and abuse controls.
-- Document fallback, bandwidth/cost limits, deployment and health boundaries.
+- Implement optional first-party STUN framing/integrity and a bounded Binding service, followed by authenticated TURN UDP allocations, permissions, channels and expiry.
+- Add TCP/TLS client access to UDP relays; keep TCP relay endpoints, native DTLS/WebRTC and media separate. Use reviewed standard-library/platform cryptographic primitives, retaining empty base Python runtime dependencies.
+- Define temporary credentials, account/port/packet/rate/bandwidth budgets, peer-address policy, listener ownership and health/recovery boundaries.
+- Qualify real browsers and independent protocol clients against an explicit constrained-network/security/resource matrix before public deployment. Public infrastructure provisioning and package publication are separate operations.
 
-Verification: NAT/restricted-network matrix, authenticated fallback, credential expiry/replay, relay quotas and outage recovery.
+Verification: Published STUN vectors, bounded parser/socket/security profiles, independent authenticated relay clients, real-browser direct/relay and UDP-blocked TCP/TLS fallback, credential expiry/replay, relay quotas and outage recovery. Record exact IPv4/IPv6/NAT/platform support; finite fixtures do not establish universal traversal.
+
+First-party relay delivery tasks, in prerequisite order:
+
+- [GW-11A](https://github.com/wispsy/serve-gateway/issues/32)
+- [GW-11B](https://github.com/wispsy/serve-gateway/issues/33)
+- [GW-11C](https://github.com/wispsy/serve-gateway/issues/34)
+- [GW-11D](https://github.com/wispsy/serve-gateway/issues/35)
+- [GW-11E](https://github.com/wispsy/serve-gateway/issues/36)
 
 #### [GW-12: Evaluate and qualify optional native WebRTC endpoints](https://github.com/wispsy/serve-gateway/issues/12)
 
 Milestone: **v0.9**. Prerequisites: [GW-11](https://github.com/wispsy/serve-gateway/issues/11).
 
-- Produce an explicit feasibility/dependency decision for native data channels before implementation; defer if inappropriate.
+- Produce an explicit feasibility/dependency decision for native data channels, comparing existing DTLS bindings with a narrow optional native OpenSSL wrapper. A wrapper may be compiled C/C++/Rust; cryptography remains platform-owned. Qualify the selected bridge and document any remaining endpoint implementation or deferral.
 - Keep native endpoints optional and isolated from base installation; reuse reviewed cryptographic/protocol implementations.
 - Audio/video remains a separate needs-driven scope decision.
 
