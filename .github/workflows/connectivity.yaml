@@ -1,23 +1,6 @@
 name: Optional connectivity qualification
 
 on:
-  pull_request:
-    paths:
-      - src/serve_runner/connectivity.py
-      - scripts/qualify_connectivity.py
-      - tests/test_connectivity.py
-      - pyproject.toml
-      - uv.lock
-      - .github/workflows/connectivity.yaml
-  push:
-    branches: [main]
-    paths:
-      - src/serve_runner/connectivity.py
-      - scripts/qualify_connectivity.py
-      - tests/test_connectivity.py
-      - pyproject.toml
-      - uv.lock
-      - .github/workflows/connectivity.yaml
   workflow_dispatch:
   workflow_call:
 

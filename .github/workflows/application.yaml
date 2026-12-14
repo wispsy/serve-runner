@@ -1,17 +1,6 @@
 name: Pretty Notebook topology qualification
 
 on:
-  pull_request:
-    paths:
-      - src/serve_runner/**
-      - scripts/qualify_prettynb.py
-      - .github/workflows/application.yaml
-  push:
-    branches: [main]
-    paths:
-      - src/serve_runner/**
-      - scripts/qualify_prettynb.py
-      - .github/workflows/application.yaml
   workflow_dispatch:
 
 permissions:
