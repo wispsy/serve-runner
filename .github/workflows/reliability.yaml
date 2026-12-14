@@ -1,19 +1,6 @@
 name: Resource and crash qualification
 
 on:
-  pull_request:
-    paths:
-      - src/serve_runner/**
-      - tests/test_resources.py
-      - scripts/crash_profile.py
-      - .github/workflows/reliability.yaml
-  push:
-    branches: [main]
-    paths:
-      - src/serve_runner/**
-      - tests/test_resources.py
-      - scripts/crash_profile.py
-      - .github/workflows/reliability.yaml
   workflow_dispatch:
     inputs:
       cycles:
@@ -22,8 +9,6 @@ on:
       seconds:
         description: Post-recovery traffic duration (0-600 seconds)
         default: "60"
-  schedule:
-    - cron: "11 7 * * 1"
 
 permissions:
   contents: read

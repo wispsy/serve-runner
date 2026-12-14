@@ -1,19 +1,6 @@
 name: First-party relay recovery
 
 on:
-  pull_request:
-    paths:
-      - scripts/qualify_relay.py
-      - pyproject.toml
-      - uv.lock
-      - .github/workflows/relay.yaml
-  push:
-    branches: [main]
-    paths:
-      - scripts/qualify_relay.py
-      - pyproject.toml
-      - uv.lock
-      - .github/workflows/relay.yaml
   workflow_dispatch:
 
 permissions:

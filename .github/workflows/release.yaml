@@ -1,8 +1,13 @@
-name: Publish to PyPI
+name: Release qualification
 
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload these verified distributions to PyPI
+        type: boolean
+        default: false
+        required: true
 
 permissions:
   contents: read
@@ -13,6 +18,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ github.ref_type == 'tag' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -25,7 +31,7 @@ jobs:
           python-version: "3.14"
       - name: Verify release source and tag
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           git merge-base --is-ancestor HEAD origin/main
           python -c 'import os,tomllib; version=tomllib.load(open("pyproject.toml","rb"))["project"]["version"]; assert os.environ["RELEASE_TAG"] == "v"+version, "Release tag must match package version"'
@@ -44,6 +50,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   publish:
+    if: ${{ inputs.publish && github.ref_type == 'tag' }}
     needs: build
     runs-on: ubuntu-latest
     environment:
