@@ -53,7 +53,8 @@ jobs:
           uv run --locked python -W error -m unittest discover -s tests -v
       - name: Build and verify installed wheel and source
         run: |
-          uv build
+          python -m pip install --require-hashes --only-binary=:all: -r .ci/bootstrap.txt
+          ev build --backend declared --dist dist .
           uv run --locked python scripts/check_distributions.py
       - name: Check out retained restoration baseline
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

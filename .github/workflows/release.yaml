@@ -41,7 +41,8 @@ jobs:
           uv sync --locked
           uv run --locked python -W error -m compileall -q src tests scripts
           uv run --locked python -W error -m unittest discover -s tests -v
-          uv build
+          python -m pip install --require-hashes --only-binary=:all: -r .ci/bootstrap.txt
+          ev build --backend declared --dist dist .
           uv run --locked python scripts/check_distributions.py
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
