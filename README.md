@@ -1,4 +1,12 @@
-# serve-runner
+<table>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/wispsy/serve-runner/main/docs/assets/serve-runner-avatar.png" width="75" alt="serve-runner mark" /></td>
+    <td>
+      <h1>serve-runner</h1>
+      <a href="https://pypi.org/project/serve-runner/"><img src="https://img.shields.io/pypi/v/serve-runner" alt="PyPI version" /></a>
+    </td>
+  </tr>
+</table>
 
 A general-purpose Python service runtime and subprocess supervisor.
 
@@ -8,10 +16,13 @@ See [getting started and supported behavior](docs/README.md), the [coordinated i
 
 [Durable jobs](docs/jobs.md) provides a replaceable queue with transactional SQLite leases, explicit at-least-once recovery and optional Function Sequence composition.
 
-Install the stable release with Python 3.14+:
+## Quickstart
+
+Install the stable release with Python 3.14 or later and check the available commands.
 
 ```sh
 python -m pip install serve-runner==1.0.0
+serve-runner --help
 ```
 
 For source development:
