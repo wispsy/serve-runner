@@ -1,4 +1,4 @@
-name: CI
+name: CI 🍑
 
 on:
   workflow_dispatch:
@@ -47,6 +47,10 @@ jobs:
       - name: Install locked project
         id: install
         run: uv sync --locked
+      - name: Check package syntax with Peaches
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .ci/peaches.txt
+          python -m peaches check src tests scripts
       - name: Compile and test
         run: |
           uv run --locked python -W error -m compileall -q src tests scripts
