@@ -224,6 +224,7 @@ class JobTests(QueueFixture, unittest.TestCase):
             SQLiteJobQueue(other)
         public = self.path.parent / "public"
         public.mkdir(mode=0o755)
+        public.chmod(0o755)
         with self.assertRaises(QueueError):
             SQLiteJobQueue(public / "jobs.db")
         with closing(sqlite3.connect(other)) as database:
